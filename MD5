@@ -1,6 +1,6 @@
-7af7ec6d9487e68bdfd98017248bdd40 *DESCRIPTION
+fc2f2e62eb54896d230ead9b8d917966 *DESCRIPTION
 3f7320437c7c6644b0cdb413334bdcd3 *NAMESPACE
-d756db01f81a9b6d8d6401ad2109e1b6 *NEWS.md
+215467a439462d22223a353c7aa65e79 *NEWS.md
 bc5c0201eab0a669f484ac103c74a480 *R/StripFun.R
 3ed83c7b1e5cf61e08d8fb6dfc2c8343 *R/helper_functions.R
 6d799c7574cf9f65af9b8db151d8d5c0 *R/pkgname.R
@@ -15,10 +15,10 @@ d07d8c7e552b3922a71eef6cf7ef3248 *R/rcatfish_updates.R
 5624f8bf01645484c2b851640c8079a6 *R/rcatfish_version.R
 f091bea326a964d000cadd108624773f *R/sysdata.rda
 f193f1bfd41f185c3ec4403f151522ac *R/zzz.R
-b255671470b55a9f9b91e2256b49fdba *build/vignette.rds
+ae1c089dde71a34d2d03cf4cacd861a8 *build/vignette.rds
 06cf49eb1084ba802b603d5690d02bbb *inst/CITATION
 e23442186f124ca98f25eca1cd4cd142 *inst/doc/rcatfish-vignette.Rmd
-ff7a687e3965e31dd6203a279c610338 *inst/doc/rcatfish-vignette.html
+328ead9479b07fd6313638de94489240 *inst/doc/rcatfish-vignette.html
 b7c7b177cd6b7c1ab059f0ff92789ed1 *man/rcatfish_classification.Rd
 208ef3045183e4ae78aa5f25b8124246 *man/rcatfish_collections.Rd
 9f8e72a8fecee6dabf2a0fba2c7dec53 *man/rcatfish_glossary.Rd
@@ -36,6 +36,6 @@ c98e27c0d9ea2986ee5b7986a4560580 *tests/testthat/test_rcatfish_journals.R
 dcab5114f00b800be7cc0dfb1342dd76 *tests/testthat/test_rcatfish_references.R
 5b0b240ed5a68e199e51dd9105d727fa *tests/testthat/test_rcatfish_search.R
 9e5793fc629a62e0f04302e114978631 *tests/testthat/test_rcatfish_species_by.R
-98e1f550034f43efa4f74b7188f34cea *tests/testthat/test_rcatfish_updates.R
+d56a164133e2b743987207842db970fd *tests/testthat/test_rcatfish_updates.R
 546cf4cc7352c798738170dce7ec6ff8 *tests/testthat/test_rcatfish_version.R
 e23442186f124ca98f25eca1cd4cd142 *vignettes/rcatfish-vignette.Rmd
