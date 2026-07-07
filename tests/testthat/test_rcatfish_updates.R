@@ -6,7 +6,7 @@ test_that("Test that rcatfish_updates returns proper definitions",{
   if ("try-error"%in%class(updates.hit)) {
     skip("could not connect to remote database")
     }else{
-      expect_in(names(updates.hit), c("UpdateDate", "Changes", "AuthorshipChanges","AddedGenera", "AddedSpecies"))#Check names are correct
+      expect_in(names(updates.hit), c("UpdateDate", "Changes", "AuthorshipChanges","AddedGenera", "AddedSpecies", "SpellingChanges"))#Check names are correct
       expect_equal(grep("Updated on \\d{1,2} [a-zA-Z]+[[:space:]]\\d{4}", updates.hit$UpdateDate), 1)#Check it say update and has month and year
     }
   }

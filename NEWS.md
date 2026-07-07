@@ -1,6 +1,6 @@
-rcatfish 1.0.2
+rcatfish 1.0.4
 ============
 
 ## Minor changes
-* Fixed issues where remote connections failed causing tests/examples to fail on CRAN.
+* Fixed issues with unit tests.
 * Updated documentation.
