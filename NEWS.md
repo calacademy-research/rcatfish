@@ -1,4 +1,4 @@
-rcatfish 1.0.4
+rcatfish 1.0.5
 ============
 
 ## Minor changes

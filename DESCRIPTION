@@ -1,6 +1,6 @@
 Package: rcatfish
-Version: 1.0.4
-Date: 2026-7-7
+Version: 1.0.5
+Date: 2026-8-19
 Title: An R Interface to the California Academy of Sciences Eschmeyer's
         Catalog of Fishes
 Authors@R: 
@@ -26,12 +26,12 @@ License: GPL (>= 2)
 Suggests: knitr, rmarkdown, testthat
 VignetteBuilder: knitr
 Encoding: UTF-8
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.0
 NeedsCompilation: no
-Packaged: 2026-07-07 18:44:08 UTC; Sam
+Packaged: 2026-08-19 22:50:53 UTC; sam
 Author: Samuel R. Borstein [aut, cre],
   Brandon Dominy [aut],
   Brian O'Meara [aut]
 Maintainer: Samuel R. Borstein <sam@borstein.com>
 Repository: CRAN
-Date/Publication: 2026-07-07 19:50:02 UTC
+Date/Publication: 2026-08-20 10:30:02 UTC

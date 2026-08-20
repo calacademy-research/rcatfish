@@ -1,6 +1,6 @@
-65e9f9cdbc6231fecc229ba4fc396c71 *DESCRIPTION
+4a78ff8399fd5d953019f4a39623b105 *DESCRIPTION
 3f7320437c7c6644b0cdb413334bdcd3 *NAMESPACE
-79121d756ea39df2fde3353d3b7fc14b *NEWS.md
+fe316c2baf06c041a7fa0d1ac7649ccb *NEWS.md
 bc5c0201eab0a669f484ac103c74a480 *R/StripFun.R
 3ed83c7b1e5cf61e08d8fb6dfc2c8343 *R/helper_functions.R
 6d799c7574cf9f65af9b8db151d8d5c0 *R/pkgname.R
@@ -18,15 +18,15 @@ f193f1bfd41f185c3ec4403f151522ac *R/zzz.R
 99f8bae64d7fa7dc786b7b3cb149c11a *build/vignette.rds
 06cf49eb1084ba802b603d5690d02bbb *inst/CITATION
 e23442186f124ca98f25eca1cd4cd142 *inst/doc/rcatfish-vignette.Rmd
-95fce458940edab87b87c34f2c3cfb6d *inst/doc/rcatfish-vignette.html
-b7c7b177cd6b7c1ab059f0ff92789ed1 *man/rcatfish_classification.Rd
+caec1f6bcbc40e0f556581f3d90bba9e *inst/doc/rcatfish-vignette.html
+488e1c1cb826eddac6ce06fcac9626b1 *man/rcatfish_classification.Rd
 208ef3045183e4ae78aa5f25b8124246 *man/rcatfish_collections.Rd
-9f8e72a8fecee6dabf2a0fba2c7dec53 *man/rcatfish_glossary.Rd
+b0d7af3fae2c266d41aef05fa2eca522 *man/rcatfish_glossary.Rd
 977e64a96f1d96119a0ff6cd8ec3cace *man/rcatfish_journals.Rd
 3b7c70ca2ca25b7ac4d8064bd13474f8 *man/rcatfish_references.Rd
 ac96c77e64c4d973eaa6bbf37ce7ea8e *man/rcatfish_search.Rd
 3d2471c3821fceec2f6b826025ddb570 *man/rcatfish_species_by.Rd
-5baa1d0487f8da6e9ef3d9f7e41625ac *man/rcatfish_updates.Rd
+5f6600a397a09e702b44c3474ea8cdd2 *man/rcatfish_updates.Rd
 a733debb0a2dbb02d40f988d3d75e53c *man/rcatfish_version.Rd
 3f4b743055ba589b886f51bd8834ccc2 *tests/testthat.R
 9069049aa3a2680185396e1437ee5e97 *tests/testthat/test_rcatfish_classification.R
@@ -36,6 +36,6 @@ c98e27c0d9ea2986ee5b7986a4560580 *tests/testthat/test_rcatfish_journals.R
 dcab5114f00b800be7cc0dfb1342dd76 *tests/testthat/test_rcatfish_references.R
 5b0b240ed5a68e199e51dd9105d727fa *tests/testthat/test_rcatfish_search.R
 9e5793fc629a62e0f04302e114978631 *tests/testthat/test_rcatfish_species_by.R
-269f08b4f58c0001474ebfd8bb80cbf7 *tests/testthat/test_rcatfish_updates.R
+a7794fdf122ecb6eaa00479f27dfdc2b *tests/testthat/test_rcatfish_updates.R
 546cf4cc7352c798738170dce7ec6ff8 *tests/testthat/test_rcatfish_version.R
 e23442186f124ca98f25eca1cd4cd142 *vignettes/rcatfish-vignette.Rmd
