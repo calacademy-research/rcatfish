@@ -3,7 +3,7 @@
 
 test_that("Test that rcatfish_updates returns proper definitions",{
   updates.hit <-try(rcatfish_updates())
-  if ("try-error"%in%class(updates.hit)) {
+  if ("try-error"%in%class(updates.hit) || !is.list(updates.hit)) {
     skip("could not connect to remote database")
     }else{
       expect_in(names(updates.hit), c("UpdateDate", "Changes", "AuthorshipChanges","AddedGenera", "AddedSpecies", "SpellingChanges"))#Check names are correct
