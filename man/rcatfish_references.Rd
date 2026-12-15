@@ -4,7 +4,7 @@
 \alias{rcatfish_references}
 \title{Search for references in Eschmeyer's Catalog of Fishes}
 \usage{
-rcatfish_references(query, type, sleep.time = 10, verbose = TRUE)
+rcatfish_references(query, type, sleep.time = 0, verbose = TRUE)
 }
 \arguments{
 \item{query}{Either a character vector of keywords to search for or a numeric vector with reference numbers}
@@ -12,7 +12,7 @@ rcatfish_references(query, type, sleep.time = 10, verbose = TRUE)
 \item{type}{Either "RefNo" if searching for a reference number or "keyword" if searching by keywords
 reference numbers.}
 
-\item{sleep.time}{Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds, which is in their robots.txt. Adjust at your own risk.}
+\item{sleep.time}{Numeric. Time in seconds to sleep between queries. Default is 0, as the ECoF Data API enforces its own request limits.}
 
 \item{verbose}{Logical. Should query progress be messaged to the screen? Default is TRUE.}
 }
@@ -23,8 +23,11 @@ A data.frame containing columns for the query, reference number, and full citati
 Search for references in the Catalog of Fishes by keyword or reference number.
 }
 \details{
-This function searches Catalog of Fishes references. Users can supply either a keyword
-(i.e. cichlidae, revision, etc.) or a reference number to retrieve reference information.
+This function searches Catalog of Fishes references through the ECoF Data API, which requires
+an API key (see \code{vignette("rcatfish-vignette")}). Users can supply either a keyword
+(i.e. cichlidae, revision, etc.) or a reference number to retrieve reference information. A keyword is
+matched against the titles and the author names of the references. It is not matched against journal
+names or remarks, as the API has no search of the full text of a reference.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
@@ -38,6 +41,8 @@ my.refs<-rcatfish_references(query = 2787, type = "RefNo")
 }
 \references{
 Fricke, R. (Year Accessed). Eschmeyer's Catalog of Fishes: References. https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatmain.asp
+
+ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
 }
 \author{
 Samuel R. Borstein, Brian C. O'Meara
