@@ -72,9 +72,9 @@ curl::curl_version()$ssl_version
 All functions except `rcatfish_glossary` use the ECoF Data API of the California Academy of Sciences (https://collections.calacademy.org/ecof/data/docs). Each request must carry an API key. To get a key:
 
 1. Fill in the form at https://collections.calacademy.org/ecof/data/ with your name, email address, access level, and intended use, and accept the terms of use.
-2. Open the confirmation link sent to your email address (it works for 24 hours) and press the button "Confirm and get my key" on that page. For Researcher access the key is shown on the page and emailed to you. Project and Full copy access are reviewed by Academy staff first.
+2. Enter the code sent to your email address (it works for 60 minutes) on the page that follows the form. For Researcher access the key is shown on the page and emailed to you. Project and Full copy access are reviewed by Academy staff first.
 
-A key starts with `ecof_`, belongs to one email address, and is valid for one year. A reminder with a renewal link is emailed before it expires. Applying again with the same email address issues a new key and cancels the old one.
+A key starts with `ecof_`, belongs to one email address, and is valid for one year. A reminder with a renewal code is emailed 30 days and 7 days before it expires; enter the code at https://collections.calacademy.org/ecof/data/renew to add a year. Applying again with the same email address issues a new key and cancels the old one.
 
 `rcatfish` reads the key from the environment variable `ECOF_API_KEY`. To set it for every R session, add the following line to your `~/.Renviron` file and re-start R:
 
@@ -94,7 +94,7 @@ The API limits the use of each key by access level:
 
 | Access level | Requests per minute | Requests per day | Names and references per 30 days | How it is issued |
 |---|---|---|---|---|
-| Researcher | 60 | 5,000 | 10,000 | When you confirm your email address |
+| Researcher | 60 | 5,000 | 5,000 | When you confirm your email address |
 | Project | 120 | 20,000 | 100,000 | Reviewed by Academy staff |
 | Full copy | 120 | 20,000 | whole catalog | Written agreement with the Academy |
 

@@ -445,15 +445,16 @@ request must carry an API key. To get a key:</p>
 <li>Fill in the form at <a href="https://collections.calacademy.org/ecof/data/" class="uri">https://collections.calacademy.org/ecof/data/</a> with your
 name, email address, access level, and intended use, and accept the
 terms of use.</li>
-<li>Open the confirmation link sent to your email address (it works for
-24 hours) and press the button “Confirm and get my key” on that page.
-For Researcher access the key is shown on the page and emailed to you.
-Project and Full copy access are reviewed by Academy staff first.</li>
+<li>Enter the code sent to your email address (it works for 60 minutes)
+on the page that follows the form. For Researcher access the key is
+shown on the page and emailed to you. Project and Full copy access are
+reviewed by Academy staff first.</li>
 </ol>
 <p>A key starts with <code>ecof_</code>, belongs to one email address,
-and is valid for one year. A reminder with a renewal link is emailed
-before it expires. Applying again with the same email address issues a
-new key and cancels the old one.</p>
+and is valid for one year. A reminder with a renewal code is emailed 30
+days and 7 days before it expires; enter the code at <a href="https://collections.calacademy.org/ecof/data/renew" class="uri">https://collections.calacademy.org/ecof/data/renew</a> to
+add a year. Applying again with the same email address issues a new key
+and cancels the old one.</p>
 <p><code>rcatfish</code> reads the key from the environment variable
 <code>ECOF_API_KEY</code>. To set it for every R session, add the
 following line to your <code>~/.Renviron</code> file and re-start R:</p>
@@ -489,7 +490,7 @@ environment variable <code>ECOF_API_URL</code> or
 <td>Researcher</td>
 <td>60</td>
 <td>5,000</td>
-<td>10,000</td>
+<td>5,000</td>
 <td>When you confirm your email address</td>
 </tr>
 <tr class="even">
