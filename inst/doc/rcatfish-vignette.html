@@ -518,8 +518,8 @@ total. <code>rcatfish_classification</code> makes three requests;
 <code>rcatfish_species_by</code>, <code>rcatfish_updates</code> and
 <code>rcatfish_version</code> make one request per call;
 <code>rcatfish_collections</code> and <code>rcatfish_journals</code>
-make one request for every 500 records that match. These do not count
-towards the 30-day total.</p>
+make one request for every 500 records that match. Requests by these six
+functions do not count towards the 30-day total.</p>
 <p>When the last request allowed in a minute has been used,
 <code>rcatfish</code> waits for the next minute and prints a message. If
 no key is set, the key is not accepted, or a daily or 30-day limit is
