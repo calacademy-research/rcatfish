@@ -25,9 +25,7 @@ Search for references in the Catalog of Fishes by keyword or reference number.
 \details{
 This function searches Catalog of Fishes references through the ECoF Data API, which requires
 an API key (see \code{vignette("rcatfish-vignette")}). Users can supply either a keyword
-(i.e. cichlidae, revision, etc.) or a reference number to retrieve reference information. A keyword is
-matched against the titles and the author names of the references. It is not matched against journal
-names or remarks, as the API has no search of the full text of a reference.
+(i.e. cichlidae, revision, etc.) or a reference number to retrieve reference information.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
