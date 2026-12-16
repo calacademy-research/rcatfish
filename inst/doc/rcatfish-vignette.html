@@ -376,14 +376,14 @@ Eschmeyer’s Catalog of Fishes. This tutorial provides a basic
 introduction into using the package and its functions.</p>
 <p>Please note when using this package that it is intended to act solely
 as an interface to Eschmeyer’s Catalog of Fishes and is not affiliated
-with California Academy of Sciences. <code>rcatfish_search</code> and
-<code>rcatfish_references</code> read the catalog through the California
-Academy of Sciences Eschmeyer’s Catalog of Fishes (ECoF) Data API, which
-requires an API key (see section 2.4). The other functions parse pages
-of the catalog’s website. As such, <code>rcatfish</code> will only be as
-accurate as the data in the published catalog, and spelling or
-formatting errors may arise due to inconsistencies in Eschmeyer’s
-Catalog of Fishes data entry.</p>
+with California Academy of Sciences. <code>rcatfish</code> reads the
+catalog through the California Academy of Sciences Eschmeyer’s Catalog
+of Fishes (ECoF) Data API, which requires an API key (see section 2.4).
+Only <code>rcatfish_glossary</code> parses a page of the Academy’s
+website. As such, <code>rcatfish</code> will only be as accurate as the
+data in the published catalog, and spelling or formatting errors may
+arise due to inconsistencies in Eschmeyer’s Catalog of Fishes data
+entry.</p>
 </div>
 <div id="installation" class="section level1">
 <h1>2: Installation</h1>
@@ -438,8 +438,8 @@ should now lack parentheses, indicating it is in use.</p>
 </div>
 <div id="api-key-for-the-ecof-data-api" class="section level2">
 <h2>2.4 API Key for the ECoF Data API</h2>
-<p><code>rcatfish_search</code> and <code>rcatfish_references</code> use
-the ECoF Data API of the California Academy of Sciences (<a href="https://collections.calacademy.org/ecof/data/docs" class="uri">https://collections.calacademy.org/ecof/data/docs</a>). Each
+<p>All functions except <code>rcatfish_glossary</code> use the ECoF Data
+API of the California Academy of Sciences (<a href="https://collections.calacademy.org/ecof/data/docs" class="uri">https://collections.calacademy.org/ecof/data/docs</a>). Each
 request must carry an API key. To get a key:</p>
 <ol style="list-style-type: decimal">
 <li>Fill in the form at <a href="https://collections.calacademy.org/ecof/data/" class="uri">https://collections.calacademy.org/ecof/data/</a> with your
@@ -508,14 +508,18 @@ environment variable <code>ECOF_API_URL</code> or
 </tr>
 </tbody>
 </table>
-<p><code>rcatfish_search</code> makes one request to list the names
-matching a query and one request for each name returned. A name counts
-towards the 30-day total when it is listed and again when its record is
-read. A search for the species of a genus with 200 available names
-therefore makes 201 requests and uses 400 of the 30-day total.
-<code>rcatfish_references</code> makes one request per reference number
-and two requests per keyword, and each reference returned counts
-once.</p>
+<p><code>rcatfish_search</code> makes one request for every 200 names
+that match a query, and <code>rcatfish_references</code> one request per
+reference number or one for every 500 references that match a keyword.
+Each name or reference returned counts once per day towards the 30-day
+total, however often it is returned that day. A search that returns
+2,350 species names makes 12 requests and uses 2,350 of the 30-day
+total. <code>rcatfish_classification</code> makes three requests;
+<code>rcatfish_species_by</code>, <code>rcatfish_updates</code> and
+<code>rcatfish_version</code> make one request per call;
+<code>rcatfish_collections</code> and <code>rcatfish_journals</code>
+make one request for every 500 records that match. These do not count
+towards the 30-day total.</p>
 <p>When the last request allowed in a minute has been used,
 <code>rcatfish</code> waits for the next minute and prints a message. If
 no key is set, the key is not accepted, or a daily or 30-day limit is
@@ -562,11 +566,12 @@ each function’s options can be seen by running
 <h2>3.2: Using rcatfish to Search for Species and Genera in Eschmeyer’s
 Catalog of Fishes (<code>rcatfish_search</code>)</h2>
 <p>To search the Catalog of Fishes’s taxonomic records, the function
-<code>rcatfish_search</code> should be used. This function searches the
-genus and species names of the catalog through the ECoF Data API and
-requires an API key (see section 2.4). While it has several parameters
-with default arguments, only <code>query</code> and <code>type</code>
-must be specified.</p>
+<code>rcatfish_search</code> should be used. This function is equivalent
+to using the “Search Eschmeyer’s Catalog” tab on the catalog’s website.
+It reads the same records through the ECoF Data API and requires an API
+key (see section 2.4). While it has several parameters with default
+arguments, only <code>query</code> and <code>type</code> must be
+specified.</p>
 <p>As an example, a search can be performed for all available species
 names in the family <em>Rhincodontidae</em> using the following function
 call:</p>
@@ -605,15 +610,10 @@ catalog.</p>
 <h3>3.2.2 The <code>query</code>, <code>phrase</code>,
 <code>unavailable</code>, and <code>resolve</code> Parameters in
 <code>rcatfish_search</code></h3>
-<p>The <code>query</code> parameter represents the name(s) to search for
-in the catalog. A query can be a genus (e.g. “Aldrichetta”), a species
-as a binomial or trinomial (e.g. “Mugil abu”), a specific epithet in
-lower case (e.g. “abu”), or a family or subfamily
-(e.g. “Rhincodontidae”). A genus returns the names described in that
-genus or currently placed in it. A species returns the name as described
-and every name whose current name is that species. The query is matched
-against names only, not against other text of the catalog’s entries such
-as author names or type specimen information. This argument is
+<p>The <code>query</code> parameter represents the keyword(s) to search
+for in the catalog. These can be any text found in the catalog’s
+entries, including species names, genera, family and subfamily names,
+author names, type specimen information, and more. This argument is
 vectorizable, meaning multiple different queries can be passed in one
 function call. As an example:</p>
 <pre><code># Search CoF for Using Multiple Queries
@@ -624,9 +624,24 @@ View(result)</code></pre>
 function call above, one dataframe is returned containing all of the
 data from both queries, with the first column showing which query
 returned each result.</p>
-<p>The <code>phrase</code> parameter is not supported, as the ECoF Data
-API has no search of the full text of the catalog’s entries. The
-function stops if it is set to <code>TRUE</code>.</p>
+<p>By default, queries of more than one word will search for a separate
+instance of each word in the Catalog of Fish’s entries. For example,
+<code>query = status uncertain</code> will search for any entries which
+contain the words “status” and “uncertain” anywhere in their text. If
+you wish to only search for entries which contain the exact phrase
+“status uncertain”, you can specify this using the <code>phrase</code>
+parameter. By default this parameter is set to <code>FALSE</code>, but
+by explicitly setting it to <code>TRUE</code> you can have
+<code>rcatfish_search</code> treat each independent query as an exact
+phrase. As an example, see the difference in results for the following
+two searches:</p>
+<pre><code># Search Catalog of Fishes with phrase = FALSE
+no_phrase &lt;- rcatfish_search(query = &quot;Mugil abu&quot;, type = &quot;Species&quot;)
+View(no_phrase)
+
+# Search Catalog of Fishes with phrase = TRUE
+yes_phrase &lt;- rcatfish_search(query = &quot;Mugil abu&quot;, type = &quot;Species&quot;, phrase = TRUE)
+View(yes_phrase)</code></pre>
 <p>This package also has some functionality for correcting misspellings
 in searches. By default this is not performed, however by setting
 <code>resolve = TRUE</code> within the <code>rcatfish_search</code>
@@ -729,10 +744,11 @@ ECoF Data API enforces its own limits (see section 2.4).</p>
 of Fishes (<code>rcatfish_references</code>)</h2>
 <p>To search through references in Eschmeyer’s Catalog of Fishes, the
 function <code>rcatfish_references</code> should be used. This function
-searches the references of the catalog through the ECoF Data API and
-requires an API key (see section 2.4). It has the parameters
-<code>query</code> and <code>type</code>, both of which must be
-specified.</p>
+is equivalent to using the “Search Eschmeyer’s Catalog” tab on the
+catalog’s website and selecting the “References” radio button. It reads
+the same records through the ECoF Data API and requires an API key (see
+section 2.4). It has the parameters <code>query</code> and
+<code>type</code>, both of which must be specified.</p>
 <p>The <code>query</code> parameter can search either by reference
 number in the catalog of by keyword and can be passed as either a single
 search term or a vector of terms. The type of search performed is
@@ -740,8 +756,7 @@ dictated by the the <code>type</code> parameter, which will accept
 either “RefNo” to search by reference number or “keyword” to search by
 keyword. Note that when searching by reference number, the query can be
 passed either as an integer or as a character string (e.g. 41479 and
-“41479” will return the same results). A keyword is matched against the
-titles and the author names of the references.</p>
+“41479” will return the same results).</p>
 <pre><code># Search references by keyword
 keyword_reference &lt;- rcatfish_references(query = &quot;Tunisia&quot;, type = &quot;keyword&quot;)
 
@@ -897,12 +912,11 @@ such:</p>
 </div>
 <div id="troubleshooting" class="section level2">
 <h2>4.0: Troubleshooting</h2>
-<p>If <code>rcatfish_search</code> or <code>rcatfish_references</code>
-stops with a message that starts with “ECoF Data API request failed”,
-the rest of the message is the reason given by the API. HTTP 401 means
-that the key is missing, unknown, or expired; HTTP 403 that the key was
-revoked or replaced by a newer key; HTTP 429 that a limit was reached
-(see section 2.4).</p>
+<p>If a function stops with a message that starts with “ECoF Data API
+request failed”, the rest of the message is the reason given by the API.
+HTTP 401 means that the key is missing, unknown, or expired; HTTP 403
+that the key was revoked or replaced by a newer key; HTTP 429 that a
+limit was reached (see section 2.4).</p>
 <p>Most of the functions in <code>rcatfish</code> require a stable
 internet connection to run as it connects to the online Catalog of
 Fishes database. If you run into problems, we recommend checking your
