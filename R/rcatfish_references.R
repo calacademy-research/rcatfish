@@ -6,7 +6,7 @@
 #' reference numbers.
 #' @param sleep.time Numeric. Time in seconds to sleep between queries. Default is 0, as the ECoF Data API enforces its own request limits.
 #' @param verbose Logical. Should query progress be messaged to the screen? Default is TRUE.
-#' @details This function searches Catalog of Fishes references through the ECoF Data API, which requires
+#' @details This function searches Catalog of Fishes references through the Eschmeyer's Catalog of Fishes (ECoF) Data API, which requires
 #' an API key (see \code{vignette("rcatfish-vignette")}). Users can supply either a keyword 
 #' (i.e. cichlidae, revision, etc.) or a reference number to retrieve reference information.
 #' @return A data.frame containing columns for the query, reference number, and full citation.

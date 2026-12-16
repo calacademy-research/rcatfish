@@ -11,7 +11,7 @@
 #' @param verbose Logical. Should query progress be messaged to the screen? Default is TRUE.
 #' @param common.name Is the query a common name? Common names will be converted to scientific names for searching through rfishbase. Note, you can not mix common and scientific names as a query. This likely will only work for species searches. Default is FALSE.
 #' @param language Language to perform common name search. Default is English.
-#' @details This function searches for genera or species in the Catalog of Fishes through the ECoF Data API, which requires
+#' @details This function searches for genera or species in the Catalog of Fishes through the Eschmeyer's Catalog of Fishes (ECoF) Data API, which requires
 #' an API key (see \code{vignette("rcatfish-vignette")}), and returns its
 #' valid status, synonyms, and taxonomic history as well as reference numbers for the authority of
 #' the citations. By default, the function returns basic information on a taxon, such as who described it, its current taxonomic status, type locality,

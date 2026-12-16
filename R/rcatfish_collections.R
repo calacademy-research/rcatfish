@@ -23,7 +23,7 @@
 #' @details This function retrieves and parses natural history collection data from the Eschmeyer's Catalog of
 #' Fishes. Returned information includes the collection abbreviation, country, alternate abbreviations,
 #' old and new collection names, websites and databases associated with the collection, remarks, and
-#' publications associated with the collection. The data are read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
+#' publications associated with the collection. The data are read from the Eschmeyer's Catalog of Fishes (ECoF) Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 #' 
 #' It is important that search criteria match exactly how they are on the Catalog of Fishes, otherwise
 #' data will not be found (case must match, spelling, etc.). Users wishing to query more than one query

@@ -37,7 +37,7 @@ containing Cypriniformes will have NA for family and subfamily as it is above th
 Given the function reads in the page containing the table, for speed, it is highly recommended that if a user wishes to obtain
 information on numerous orders, families, or subfamilies that they pass them in as a single query. To do this, see the last example.
 
-The data are read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
+The data are read from the Eschmeyer's Catalog of Fishes (ECoF) Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

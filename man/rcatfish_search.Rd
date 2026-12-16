@@ -84,7 +84,7 @@ of a taxon, such as which authorities have viewed it as a synonym or valid since
 Search for genera and species in the Eschmeyer's Catalog of Fishes
 }
 \details{
-This function searches for genera or species in the Catalog of Fishes through the ECoF Data API, which requires
+This function searches for genera or species in the Catalog of Fishes through the Eschmeyer's Catalog of Fishes (ECoF) Data API, which requires
 an API key (see \code{vignette("rcatfish-vignette")}), and returns its
 valid status, synonyms, and taxonomic history as well as reference numbers for the authority of
 the citations. By default, the function returns basic information on a taxon, such as who described it, its current taxonomic status, type locality,

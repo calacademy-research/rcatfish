@@ -13,7 +13,7 @@ Character Vector length of one with the Catalog of Fishes version
 Returns the current version of Catalog of Fishes being used in the R session
 }
 \details{
-The date of the edition of the catalog is read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
+The date of the edition of the catalog is read from the Eschmeyer's Catalog of Fishes (ECoF) Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

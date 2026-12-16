@@ -22,7 +22,7 @@ Two column data frame. The first column contains the name of the query and the s
 Search for journals in the Catalog of Fishes
 }
 \details{
-This function returns information on the journals cited in the Eschmeyer's Catalog of Fishes. The data are read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
+This function returns information on the journals cited in the Eschmeyer's Catalog of Fishes. The data are read from the Eschmeyer's Catalog of Fishes (ECoF) Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

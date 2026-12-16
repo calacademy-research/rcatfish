@@ -4,7 +4,7 @@
 #' @param sleep.time Numeric. Time in seconds to sleep between queries. Default is 0, as the ECoF Data API enforces its own request limits.
 #' @param verbose Logical. Should query progress be messaged to the screen? Default is TRUE.
 #' @return Two column data frame. The first column contains the name of the query and the second column contains information on the journal.
-#' @details This function returns information on the journals cited in the Eschmeyer's Catalog of Fishes. The data are read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
+#' @details This function returns information on the journals cited in the Eschmeyer's Catalog of Fishes. The data are read from the Eschmeyer's Catalog of Fishes (ECoF) Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 #' @examplesIf interactive()
 #' \donttest{
 #' my.journals<-rcatfish_journals(query="Cichlid")

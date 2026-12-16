@@ -23,7 +23,7 @@ A data.frame containing columns for the query, reference number, and full citati
 Search for references in the Catalog of Fishes by keyword or reference number.
 }
 \details{
-This function searches Catalog of Fishes references through the ECoF Data API, which requires
+This function searches Catalog of Fishes references through the Eschmeyer's Catalog of Fishes (ECoF) Data API, which requires
 an API key (see \code{vignette("rcatfish-vignette")}). Users can supply either a keyword
 (i.e. cichlidae, revision, etc.) or a reference number to retrieve reference information.
 }
