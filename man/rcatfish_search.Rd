@@ -18,7 +18,7 @@ rcatfish_search(
 )
 }
 \arguments{
-\item{query}{Character or Character Vector containing the name or names of the taxon to search. A name can be a genus, a species (binomial or trinomial), a specific epithet (lower case), or a family or subfamily. Note, you can not mix common and scientific names as a query.}
+\item{query}{Character or Character Vector containing the name or names of the taxon to search. Note, you can not mix common and scientific names as a query.}
 
 \item{type}{Character either "Genus" or "Species" to search for genera and species respectively.
 Note that only one of these options can be chosen.}
@@ -31,7 +31,7 @@ Note that only one of these options can be chosen.}
 
 \item{sleep.time}{Numeric. Time in seconds to sleep between queries. Default is 0, as the ECoF Data API enforces its own request limits.}
 
-\item{phrase}{Logical. Not supported, as the ECoF Data API has no search of the full text of the catalog. The function stops if this is set to TRUE. Default is FALSE.}
+\item{phrase}{Logical. Should query be passed as a quoted phrase (e.g. "Synonym of Cyprinus carpio"). Default is FALSE.}
 
 \item{verbose}{Logical. Should query progress be messaged to the screen? Default is TRUE.}
 
@@ -50,7 +50,7 @@ of a taxon, such as which authorities have viewed it as a synonym or valid since
 \item Author - Character. Authorship of the species/Genus description.
 \item DescriptionRef - Character. Eschmeyer Catalog of Fishes reference number for the genus or species description.
 \item DescriptionYear - Numeric. Year in which taxon was described.
-\item Status - Character. Current status of the nominal taxon (Valid, Synonym, Uncertain, or Unknown).
+\item Status - Character. Current status of the nominal taxon.
 \item CurrentNomenclature - Character. Currently recognized taxonomic name of the taxon.
 \item CurrentAuthority - Character. Current authority for the valid name of the taxon.
 \item Holotype - Character. Catalog number of the holotype.
@@ -64,9 +64,9 @@ of a taxon, such as which authorities have viewed it as a synonym or valid since
 \item Family - Character. Family the taxon belongs to.
 \item Subfamily - Character. Subfamily the taxon belongs to.
 \item Distribution - Character. Distribution of the species.
-\item Fresh - Numeric. Presence (1) in freshwater, otherwise NA.
-\item Brackish - Numeric. Presence (1) in brackish water, otherwise NA.
-\item Marine - Numeric. Presence (1) in marine water, otherwise NA.
+\item Fresh - Numeric. Binary presence (1) or absence (0) in freshwater.
+\item Brackish - Numeric. Binary presence (1) or absence (0) in brackish water.
+\item Marine - Numeric. Binary presence (1) or absence (0) in marine water.
 \item IUCNYear - Numeric. Year in which IUCN status was assessed.
 \item IUCNStatus - Character. Status in the IUCN list of threatened species.
 \item NomenclatureNotes - Character. Descriptive tags identifying status as a homonym, hybrid, nomen protectum, etc.
@@ -76,7 +76,7 @@ of a taxon, such as which authorities have viewed it as a synonym or valid since
 \item Notes - Character. Any notes related to the taxon or taxonomic history (e.g. treated as a subspecies, availability of name, authorship issues, etc.).
 \item AsSubgenus - Character. If the taxon was described as a subgenus of another genus, provides information on the genus.
 \item Infrasubspecific - Character. Infrasubspecific designation if it exists.
-\item Miscellaneous - Character. Additional information not captured in other columns (other type material, type catalogs, and comments).
+\item Miscellaneous - Character. Additional information not captured in other columns.
 \item ResultCode - Character. A unique identifier for each nominal taxa, useful for linking table rows when homonyms are present.
 }
 }
@@ -89,13 +89,9 @@ an API key (see \code{vignette("rcatfish-vignette")}), and returns its
 valid status, synonyms, and taxonomic history as well as reference numbers for the authority of
 the citations. By default, the function returns basic information on a taxon, such as who described it, its current taxonomic status, type locality,
 gender of the name, etc. If users choose taxon.history = TRUE, a detailed list of taxonomic information regarding nomenclature acts associated with the taxa is also returned.
+The function makes one request for every 200 names that match a query.
 
-The query is matched against names, not against the full text of the catalog entries. A genus returns the names described in that genus or currently placed in it
-(for type = "Genus", the genus and its synonyms). A binomial returns the name as described and every name whose current name is that species.
-A family or subfamily returns its species or genera. The function makes one request to list the matching names and one request for each name returned,
-and waits when the API's limit of requests per minute is reached, so a query that returns several hundred names takes several minutes.
-
-One problem a user may encounter is that the input taxon name must match directly to a name in the database
+One problem a user may encounter using the Catalog of Fishes website is that the input taxon name must match directly to a term in the database
 or the database will not return any information. While this remains true using this package, users can attempt to resolve names by setting resolve = TRUE.
 When resolve = TRUE, rcatfish_search will use the Global Names Verifier (GNverifier) in an attempt to resolve the name, which will then be passed to downstream function calls.
 This is meant to be useful, but we recommend using this option be cautious about what the GNverifier returns. A message will print to the screen notifying you what
@@ -123,9 +119,9 @@ my.search<-rcatfish_search(type = "Species", query = c("Ctenopharynx",
 \references{
 Fricke, R., Eschmeyer, W.N. & van der Laan, R. (Year Accessed). Eschmeyer's Catalog of Fishes: Genera, Species, References. https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatmain.asp
 
-ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
-
 Mozzherin, D. (2025). GNverifier -- a reconciler and resolver of scientific names against more than 100 data sources. (v1.3.0). Zenodo. https://doi.org/10.5281/zenodo.17245658
+
+ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
 }
 \author{
 Samuel R. Borstein, Brandon E. Dominy, Brian C. O'Meara

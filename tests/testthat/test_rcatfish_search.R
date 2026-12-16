@@ -6,11 +6,12 @@ history.columns <- c("Query", "NominalTaxa", "Status", "RecognizedNomenclature",
 
 test_that("rcatfish_search returns proper information",{
   skip_if(Sys.getenv("ECOF_API_KEY") == "", "ECOF_API_KEY is not set")
-  query.hit <- rcatfish_search("Abactochromis", "Species", taxon.history = TRUE, verbose = FALSE)
+  query.hit <- rcatfish_search("valid as Abactochromis", "Species", taxon.history = TRUE, phrase = TRUE, verbose = FALSE)
   expect_identical(colnames(query.hit$TaxonSummary), species.columns)
   expect_identical(colnames(query.hit$TaxonHistory), history.columns)
   expect_identical(query.hit$TaxonSummary$NominalTaxa, "Melanochromis labrosus")
   expect_identical(as.numeric(query.hit$TaxonSummary$DescriptionYear), 1935)
+  expect_identical(query.hit$TaxonSummary$Status, "Valid as")
   expect_identical(query.hit$TaxonSummary$CurrentNomenclature, "Abactochromis labrosus")
   expect_identical(query.hit$TaxonSummary$Holotype, "BMNH 1935.6.14.321")
   expect_identical(query.hit$TaxonSummary$TypeLocality, "Deep Bay, Lake Malawi [Lake Nyasa], southeastern Africa")
@@ -21,30 +22,33 @@ test_that("rcatfish_search returns proper information",{
   expect_identical(query.hit$TaxonHistory$RefNo[2:6], c("20944", "30309", "31027", "31871", "34521"))
 })
 
-test_that("rcatfish_search finds a species by its binomial and reads the IUCN status",{
+test_that("rcatfish_search searches the text of the entries as the catalog's search page does",{
   skip_if(Sys.getenv("ECOF_API_KEY") == "", "ECOF_API_KEY is not set")
-  query.hit <- rcatfish_search("Abactochromis labrosus", "Species", verbose = FALSE)
-  expect_identical(query.hit$ResultCode, "1_1")
-  expect_identical(query.hit$DescriptionRef, "4451")
-  query.hit <- rcatfish_search("Rhincodontidae", "Species", verbose = FALSE)
-  expect_identical(nrow(query.hit), 5L)
-  typus <- query.hit[query.hit$NominalTaxa == "Rhincodon typus",]
-  expect_identical(typus$Status, "Valid")
-  expect_identical(typus$IUCNYear, "2021")
-  expect_identical(typus$IUCNStatus, "Endangered")
-  expect_false(grepl("IUCN", typus$Distribution))
-  expect_identical(c(typus$Fresh, typus$Brackish, typus$Marine), c(NA, NA, 1))
+  query.hit <- rcatfish_search("Salmo trutta", "Species", verbose = FALSE)
+  expect_identical(nrow(query.hit), 81L)
+  expect_identical(query.hit$ResultCode[c(1, 81)], c("1_1", "1_81"))
+  trutta <- query.hit[query.hit$NominalTaxa == "Salmo trutta",]
+  expect_identical(trutta$Status, "Valid as")
+  expect_identical(trutta$IUCNYear, "2024")
+  expect_identical(trutta$IUCNStatus, "Least Concern")
+  expect_false(grepl("IUCN", trutta$Distribution))
+  expect_identical(c(trutta$Fresh, trutta$Brackish, trutta$Marine), c(1, 1, 1))
+  expect_true("var." %in% query.hit$Infrasubspecific)
+  expect_identical(nrow(rcatfish_search("Mugil abu", "Species", phrase = TRUE, verbose = FALSE)), 2L)
 })
 
 test_that("rcatfish_search returns genera",{
   skip_if(Sys.getenv("ECOF_API_KEY") == "", "ECOF_API_KEY is not set")
-  query.hit <- rcatfish_search(c("Astatheros", "Gasteropelecidae"), "Genus", taxon.history = TRUE, verbose = FALSE)
+  query.hit <- rcatfish_search(c("Astatheros", "Sebastes"), "Genus", taxon.history = TRUE, verbose = FALSE)
   expect_identical(colnames(query.hit$TaxonSummary), genus.columns)
   expect_identical(colnames(query.hit$TaxonHistory), history.columns)
-  expect_identical(query.hit$TaxonSummary$Query, c("Astatheros", rep("Gasteropelecidae", 5)))
-  expect_identical(query.hit$TaxonSummary$ResultCode[1:2], c("1_1", "2_1"))
-  expect_identical(query.hit$TaxonSummary$Family[2], "Gasteropelecidae")
-  expect_true(all(query.hit$TaxonSummary$Gender %in% c("Masc.", "Fem.", "Neut.")))
+  expect_identical(sum(query.hit$TaxonSummary$Query == "Sebastes"), 32L)
+  expect_identical(query.hit$TaxonSummary$ResultCode[1], "1_1")
+  sebastes <- query.hit$TaxonSummary[query.hit$TaxonSummary$NominalTaxa == "Sebastes",]
+  expect_identical(sebastes$Status, "Valid as")
+  expect_identical(sebastes$Gender, "Masc.")
+  expect_identical(sebastes$Family, "Scorpaenidae")
+  expect_true("subgenus of Sebastodes" %in% query.hit$TaxonSummary$AsSubgenus)
   expect_identical(query.hit$TaxonHistory$Status[1], "Nominal Species")
 })
 
@@ -56,9 +60,8 @@ test_that("rcatfish_search excludes unavailable names unless asked",{
   expect_identical(nrow(all.names), 5L)
 })
 
-test_that("rcatfish_search warns when nothing is found and refuses phrase searches",{
+test_that("rcatfish_search warns when nothing is found",{
   skip_if(Sys.getenv("ECOF_API_KEY") == "", "ECOF_API_KEY is not set")
   expect_warning(no.hit <- rcatfish_search("Nosuchgenus", "Genus", verbose = FALSE), "No results found")
   expect_identical(colnames(no.hit), genus.columns)
-  expect_error(rcatfish_search("valid as Abactochromis", "Species", phrase = TRUE), "Phrase searches are not supported")
 })

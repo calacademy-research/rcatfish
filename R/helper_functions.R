@@ -7,28 +7,6 @@
 
 
 ######################################################################################################################################
-## Get IUCN Notes
-######################################################################################################################################
-get_iucn <- function(local.result) {
-  tryCatch(
-    expr = {
-      result <- stringr::str_extract(local.result, "[Ii][Uu][Cc][Nn].*?:.*?\\.")
-      if (grepl(".*?:.*?\\(", result)) {
-        result <- stringr::str_extract(local.result, "[Ii][Uu][Cc][Nn].*?:.*?\\(.*?\\).*?\\.")
-      }
-      result <- trimws(gsub(pattern = "Habitat:.*", replacement = "", x = result))
-      result <- gsub("[Ii][Uu][Cc][Nn]|\\.|<i>|<\\/i>", "", result)
-      year <- stringr::str_extract(result, "\\d{4}")
-      result <- str_remove(result, "^.*?:")
-      result <- str_remove(result, ",$")
-      status <- trimws(gsub("\\d{4}", "", result))
-      status <- trimws(str_remove(status, "^\\(\\)[; ]"))
-      return(matrix(data = c(year, status), nrow = length(year), ncol = 2))},
-    
-    error = function(cond) {return(c("Error parsing IUCN year", "Error parsing IUCN status"))})
-}
-
-######################################################################################################################################
 ## Resolve Names
 ######################################################################################################################################
 Resolve_Names <- function(NameInput){
@@ -65,51 +43,36 @@ GetSci <- function(query = query, language = language){
 }
 
 ######################################################################################################################################
-## Build the ECoF Data API Search Parameters for a Query
+## Search Catalog to Retrieve local.result
 ######################################################################################################################################
-catalog_query <- function(query, type) {
-  words <- unlist(strsplit(trimws(query), "\\s+"))
-  if (length(words) == 1 && grepl("idae$|inae$", words)) {
-    return(list(family = words)) #Family or subfamily
-  }
-  if (type == "Genus") {
-    return(list(genus = query))
-  }
-  if (length(words) > 1) {
-    return(list(genus = paste(utils::head(words, -1), collapse = " "), species = utils::tail(words, 1))) #Binomial or trinomial
-  }
-  if (grepl("^[[:upper:]]", words)) {
-    return(list(genus = words))
-  }
-  return(list(species = words)) #Specific epithet
-}
-
-######################################################################################################################################
-## Search Catalog to Retrieve local.result 
-######################################################################################################################################
-catalog_search <- function(query, type, unavailable = FALSE, resolve = FALSE) {
+catalog_search <- function(query, type, unavailable = FALSE, resolve = FALSE, phrase = FALSE) {
   path <- ifelse(type == "Species", "species", "genera")
-  
-  ##### Obtain Matching Names from Cal Acad #####
-  local.result <- ecof_get_all(path, catalog_query(query, type))
-  
+
+  ##### Obtain Data from Cal Acad #####
+  search <- list(phrase = tolower(phrase == TRUE), available_only = tolower(unavailable == FALSE), detail = "true")
+  local.result <- ecof_get_all(path, c(list(q = query), search), per.page = 200)
+
   ##### Resolve Names if Necessary #####
   if((length(local.result) == 0) && (resolve == TRUE)){
     resolved.names <- Resolve_Names(NameInput = query)#Try fuzzy searching and resolving names
     if(length(resolved.names) > 0) {
       message(paste0("No results found for supplied taxon ", query, ".", " Trying the best resolved name ", resolved.names, "."))
-      local.result <- ecof_get_all(path, catalog_query(resolved.names, type))
+      local.result <- ecof_get_all(path, c(list(q = resolved.names), search), per.page = 200)
     }
   }
-  
-  ##### Remove Unavailable Names #####
-  if (unavailable == FALSE) {
-    local.result <- local.result[vapply(local.result, function(x) isTRUE(x$available), logical(1))]
-  }
-  
-  ##### Retrieve the Full Record of Each Name #####
-  local.result <- lapply(local.result, function(x) ecof_get(paste0(path, "/", x$id))$result)
+
   return(local.result)
+}
+
+######################################################################################################################################
+## Parse Status Data
+######################################################################################################################################
+get_current_status <- function(status, current.name) {
+  wording <- c(Valid = "Valid as", Synonym = "Synonym of", Uncertain = "Uncertain as") #Wording of the catalog's pages when a current name follows
+  if (!is.na(current.name) && status %in% names(wording)) {
+    status <- unname(wording[status])
+  }
+  return(status)
 }
 
 ######################################################################################################################################
@@ -118,13 +81,10 @@ catalog_search <- function(query, type, unavailable = FALSE, resolve = FALSE) {
 get_focal_name <- function(local.result){
   described.in <- ecof_field(local.result$described_in)
   epithet <- ecof_field(local.result$epithet)
-  infrasub <- ecof_field(local.result$name) #Name is the original genus (and species), infrasubspecific tag, and epithet
-  if (!is.na(described.in) && startsWith(infrasub, described.in)) {infrasub <- substring(infrasub, nchar(described.in) + 1)}
-  if (!is.na(epithet) && endsWith(infrasub, epithet)) {infrasub <- substring(infrasub, 1, nchar(infrasub) - nchar(epithet))}
   Author <- paste_fields(c(ecof_field(local.result$author), ecof_field(local.result$qualification), ecof_field(local.result$year)))
   RefPage <- paste_fields(c(ecof_field(local.result$original_description$pages), ecof_field(local.result$original_description$illustrations)), sep = ", ")
   return(c(NominalTaxa = paste_fields(c(described.in, epithet)), Author = Author, DescriptionRef = ecof_field(local.result$reference_id),
-           RefPage = RefPage, DescriptionYear = ecof_field(local.result$year), Infrasubspecific = ecof_field(infrasub)))
+           RefPage = RefPage, DescriptionYear = ecof_field(local.result$year), Infrasubspecific = ecof_field(local.result$infrasubspecific_rank)))
 }
 
 ######################################################################################################################################
@@ -161,12 +121,7 @@ get_types <- function(local.result){
 ######################################################################################################################################
 get_taxon_history <- function(local.result) {
   history.dat <- data.frame(Status = character(0), RecognizedNomenclature = character(0), Authority = character(0), RefNo = character(0), Notes = character(0), stringsAsFactors = FALSE)
-  history <- ecof_field(local.result$status_history, italics = TRUE)
-  if (is.na(history)) {
-    return(history.dat)
-  }
-  changes <- trimws(unlist(str_split(history, "\\u258c"))) # Split history records on their markers
-  changes <- changes[nzchar(changes)]
+  changes <- sapply(local.result$status_history_list, function(x) ecof_field(x$text, italics = TRUE)) # History records
   changes <- gsub("et al,","et al.",changes) # Handle issues of commas in et al.
   
   changes <- changes[grepl("\\*| --", changes)] # Keep records with a name or a list of references

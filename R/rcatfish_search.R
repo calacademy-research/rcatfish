@@ -1,13 +1,13 @@
 #' Search for genera and species in the Eschmeyer's Catalog of Fishes
 #' 
-#' @param query Character or Character Vector containing the name or names of the taxon to search. A name can be a genus, a species (binomial or trinomial), a specific epithet (lower case), or a family or subfamily. Note, you can not mix common and scientific names as a query.
+#' @param query Character or Character Vector containing the name or names of the taxon to search. Note, you can not mix common and scientific names as a query.
 #' @param type Character either "Genus" or "Species" to search for genera and species respectively.
 #' Note that only one of these options can be chosen.
 #' @param unavailable Logical. Should the query be run with unavailable names include? Default is FALSE.
 #' @param taxon.history Should a detailed history of taxonomic changes per taxa be returned (i.e. synonymization, raised to validity, authority, etc.). Default is FALSE.
 #' @param resolve Logical. If a match for the query isn't found, should an attempt be made to resolve the name using taxize?
 #' @param sleep.time Numeric. Time in seconds to sleep between queries. Default is 0, as the ECoF Data API enforces its own request limits.
-#' @param phrase Logical. Not supported, as the ECoF Data API has no search of the full text of the catalog. The function stops if this is set to TRUE. Default is FALSE.
+#' @param phrase Logical. Should query be passed as a quoted phrase (e.g. "Synonym of Cyprinus carpio"). Default is FALSE.
 #' @param verbose Logical. Should query progress be messaged to the screen? Default is TRUE.
 #' @param common.name Is the query a common name? Common names will be converted to scientific names for searching through rfishbase. Note, you can not mix common and scientific names as a query. This likely will only work for species searches. Default is FALSE.
 #' @param language Language to perform common name search. Default is English.
@@ -16,13 +16,9 @@
 #' valid status, synonyms, and taxonomic history as well as reference numbers for the authority of
 #' the citations. By default, the function returns basic information on a taxon, such as who described it, its current taxonomic status, type locality,
 #' gender of the name, etc. If users choose taxon.history = TRUE, a detailed list of taxonomic information regarding nomenclature acts associated with the taxa is also returned.
-#'
-#' The query is matched against names, not against the full text of the catalog entries. A genus returns the names described in that genus or currently placed in it
-#' (for type = "Genus", the genus and its synonyms). A binomial returns the name as described and every name whose current name is that species.
-#' A family or subfamily returns its species or genera. The function makes one request to list the matching names and one request for each name returned,
-#' and waits when the API's limit of requests per minute is reached, so a query that returns several hundred names takes several minutes.
-#'
-#' One problem a user may encounter is that the input taxon name must match directly to a name in the database
+#' The function makes one request for every 200 names that match a query.
+#' 
+#' One problem a user may encounter using the Catalog of Fishes website is that the input taxon name must match directly to a term in the database 
 #' or the database will not return any information. While this remains true using this package, users can attempt to resolve names by setting resolve = TRUE.
 #' When resolve = TRUE, rcatfish_search will use the Global Names Verifier (GNverifier) in an attempt to resolve the name, which will then be passed to downstream function calls.
 #' This is meant to be useful, but we recommend using this option be cautious about what the GNverifier returns. A message will print to the screen notifying you what 
@@ -37,7 +33,7 @@
 #'   \item Author - Character. Authorship of the species/Genus description.
 #'   \item DescriptionRef - Character. Eschmeyer Catalog of Fishes reference number for the genus or species description.
 #'   \item DescriptionYear - Numeric. Year in which taxon was described.
-#'   \item Status - Character. Current status of the nominal taxon (Valid, Synonym, Uncertain, or Unknown).
+#'   \item Status - Character. Current status of the nominal taxon.
 #'   \item CurrentNomenclature - Character. Currently recognized taxonomic name of the taxon.
 #'   \item CurrentAuthority - Character. Current authority for the valid name of the taxon.
 #'   \item Holotype - Character. Catalog number of the holotype.
@@ -51,9 +47,9 @@
 #'   \item Family - Character. Family the taxon belongs to.
 #'   \item Subfamily - Character. Subfamily the taxon belongs to.
 #'   \item Distribution - Character. Distribution of the species.
-#'   \item Fresh - Numeric. Presence (1) in freshwater, otherwise NA.
-#'   \item Brackish - Numeric. Presence (1) in brackish water, otherwise NA.
-#'   \item Marine - Numeric. Presence (1) in marine water, otherwise NA.
+#'   \item Fresh - Numeric. Binary presence (1) or absence (0) in freshwater.
+#'   \item Brackish - Numeric. Binary presence (1) or absence (0) in brackish water.
+#'   \item Marine - Numeric. Binary presence (1) or absence (0) in marine water.
 #'   \item IUCNYear - Numeric. Year in which IUCN status was assessed.
 #'   \item IUCNStatus - Character. Status in the IUCN list of threatened species.
 #'   \item NomenclatureNotes - Character. Descriptive tags identifying status as a homonym, hybrid, nomen protectum, etc.
@@ -63,7 +59,7 @@
 #'   \item Notes - Character. Any notes related to the taxon or taxonomic history (e.g. treated as a subspecies, availability of name, authorship issues, etc.).
 #'   \item AsSubgenus - Character. If the taxon was described as a subgenus of another genus, provides information on the genus.
 #'   \item Infrasubspecific - Character. Infrasubspecific designation if it exists. 
-#'   \item Miscellaneous - Character. Additional information not captured in other columns (other type material, type catalogs, and comments).
+#'   \item Miscellaneous - Character. Additional information not captured in other columns.
 #'   \item ResultCode - Character. A unique identifier for each nominal taxa, useful for linking table rows when homonyms are present.
 #' }
 #' @examplesIf interactive()
@@ -85,10 +81,10 @@
 #'
 #' @references 
 #' Fricke, R., Eschmeyer, W.N. & van der Laan, R. (Year Accessed). Eschmeyer's Catalog of Fishes: Genera, Species, References. https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatmain.asp
-#'
-#' ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
 #' 
 #' Mozzherin, D. (2025). GNverifier -- a reconciler and resolver of scientific names against more than 100 data sources. (v1.3.0). Zenodo. https://doi.org/10.5281/zenodo.17245658
+#' 
+#' ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
 #' @author Samuel R. Borstein, Brandon E. Dominy, Brian C. O'Meara 
 #' @export
 
@@ -104,14 +100,10 @@ rcatfish_search<-function(query, type, unavailable = FALSE, taxon.history = FALS
     stop("Common names can only be searched by species")
   }
 
-  if(phrase == TRUE) {
-    stop("Phrase searches are not supported: the ECoF Data API matches the query against genus, species, family and subfamily names and has no search of the full text of the catalog")
-  }
-
   if(type == "Species") {
-    output <- rcatfish_search_species(query, unavailable, taxon.history, resolve, sleep.time, verbose, common.name, language)
+    output <- rcatfish_search_species(query, unavailable, taxon.history, resolve, sleep.time, phrase, verbose, common.name, language)
   } else if (type == "Genus") {
-    output <- rcatfish_search_genus(query, unavailable, taxon.history, resolve, sleep.time, verbose)
+    output <- rcatfish_search_genus(query, unavailable, taxon.history, resolve, sleep.time, phrase, verbose)
   }
   return(output)
 }
@@ -126,7 +118,7 @@ rcatfish_search<-function(query, type, unavailable = FALSE, taxon.history = FALS
 ####################################################################################
 ####################################################################################
 
-rcatfish_search_species <- function(query, unavailable = FALSE, taxon.history = FALSE, resolve = FALSE, sleep.time = 0, verbose = TRUE, common.name = FALSE, language = "English") {
+rcatfish_search_species <- function(query, unavailable = FALSE, taxon.history = FALSE, resolve = FALSE, sleep.time = 0, phrase = FALSE, verbose = TRUE, common.name = FALSE, language = "English") {
   ##### Retrieve Scientific Names from Common Names #####
   if (common.name == T) {
     all.common.names <- as.data.frame(GetSci(query = query, language = language))
@@ -151,7 +143,7 @@ rcatfish_search_species <- function(query, unavailable = FALSE, taxon.history = 
       message(paste0("Now on query ",TaxonIndex, " of ", length(query), " ",query[TaxonIndex]))
     }
 
-    local.result  <- catalog_search(query[TaxonIndex], type = "Species", unavailable, resolve)
+    local.result  <- catalog_search(query[TaxonIndex], type = "Species", unavailable, resolve, phrase)
     if (length(local.result) > 0) {
 
       current.query.dat <- data.frame(matrix(NA_character_, nrow = length(local.result),ncol = length(tax_sum_columns)),stringsAsFactors = FALSE)#Set up data storage
@@ -162,21 +154,22 @@ rcatfish_search_species <- function(query, unavailable = FALSE, taxon.history = 
       for(result.index in 1:length(local.result)){
         #loop through results and fill in data
         current.result <- local.result[[result.index]]
-        distribution <- ecof_field(current.result$distribution)
+        distribution <- str_split_fixed(ecof_field(current.result$distribution), "\\s*[Ii][Uu][Cc][Nn].*?:.*?\\.(?= |$)", 2)#distribution before and after the IUCN status
         types <- get_types(local.result = current.result)#obtain type information
         current.query.dat[result.index, c("NominalTaxa", "Author", "DescriptionRef", "RefPage", "DescriptionYear", "Infrasubspecific")] <- get_focal_name(local.result = current.result)#Obtain focal species, author, year, description reference, and infrasubspecific tag
-        current.query.dat$Status[result.index] <- ecof_field(current.result$status)#status of taxon
         current.query.dat$CurrentNomenclature[result.index] <- ecof_field(current.result$current_name)
+        current.query.dat$Status[result.index] <- get_current_status(ecof_field(current.result$status), current.query.dat$CurrentNomenclature[result.index])#status of taxon
         current.query.dat$CurrentAuthority[result.index] <- ecof_field(current.result$current_author)
         current.query.dat[result.index, 10:16] <- types[1:7]#store type information
         current.query.dat$TypeLocality[result.index] <- str_remove(ecof_field(current.result$type_locality), "\\.$")#type locality
         current.query.dat$Family[result.index] <- ecof_field(current.result$family)
         current.query.dat$Subfamily[result.index] <- ecof_field(current.result$subfamily)
-        current.query.dat$Distribution[result.index] <- trimws(str_remove(distribution, "[Ii][Uu][Cc][Nn].*?:.*?\\.(?= |$)"))#distribution without the IUCN status
+        current.query.dat$Distribution[result.index] <- ecof_field(distribution[1])
         current.query.dat[result.index, c("Fresh", "Brackish", "Marine")] <- ifelse(unlist(current.result$habitat[c("freshwater", "brackish", "marine")]), 1, NA)#habitat data
-        current.query.dat[result.index, 24:25] <- get_iucn(local.result = distribution) #Get IUCN date and status
+        current.query.dat$IUCNYear[result.index] <- ecof_field(current.result$iucn$year) #Get IUCN date and status
+        current.query.dat$IUCNStatus[result.index] <- ecof_field(current.result$iucn$status)
         current.query.dat$NomenclatureNotes[result.index] <- ecof_field(current.result$status_detail) #Get nomenclature notes (homonym, nomen nudum, etc.)
-        current.query.dat$Miscellaneous[result.index] <- str_remove(paste_fields(c(types["Other"], ecof_field(current.result$type_catalog), ecof_field(current.result$comments))), "\\.$")
+        current.query.dat$Miscellaneous[result.index] <- str_remove(paste_fields(c(types["Other"], ecof_field(current.result$type_catalog), ecof_field(current.result$comments), ecof_field(distribution[2]))), "\\.$")
         current.query.dat$ResultCode[result.index] <- paste(TaxonIndex, result.index, sep = "_")
       }
       all.tax.sum <- rbind.data.frame(all.tax.sum,current.query.dat)#store current data in data to return
@@ -186,7 +179,7 @@ rcatfish_search_species <- function(query, unavailable = FALSE, taxon.history = 
           ##### Process Nominal and Current Taxon History #####
           if (is.na(current.query.dat$Status[result.index])) {
             current.status <- "Currently no status"
-          } else if (current.query.dat$Status[result.index] %in% c("Uncertain", "Unknown", "Synonym") && is.na(current.query.dat$CurrentNomenclature[result.index])) {
+          } else if (current.query.dat$Status[result.index] %in% c("Uncertain", "Unknown", "Synonym")) {
             current.status <- paste("Currently", tolower(current.query.dat$Status[result.index]))
           } else {
             current.status <- "Current"
@@ -231,7 +224,7 @@ rcatfish_search_species <- function(query, unavailable = FALSE, taxon.history = 
 ####################################################################################
 ####################################################################################
 
-rcatfish_search_genus <- function(query, unavailable = FALSE, taxon.history = FALSE, resolve = FALSE, sleep.time = 0, verbose = TRUE) {
+rcatfish_search_genus <- function(query, unavailable = FALSE, taxon.history = FALSE, resolve = FALSE, sleep.time = 0, phrase = FALSE, verbose = TRUE) {
   #Make Tables to store results
   tax_sum_columns <- c("Query",	"NominalTaxa",	"Author",	"DescriptionRef", "DescriptionYear", "Status", "CurrentNomenclature", "CurrentAuthority",	"TypeSpecies", "Gender", "TypeBy",	"Family","Subfamily","Notes", "NomenclatureNotes", "AsSubgenus", "ResultCode")
   all.tax.sum <- data.frame(matrix(nrow = 0, ncol = length(tax_sum_columns)),stringsAsFactors = FALSE)
@@ -248,7 +241,7 @@ rcatfish_search_genus <- function(query, unavailable = FALSE, taxon.history = FA
       message(paste0("Now on query ",TaxonIndex, " of ", length(query), " ",query[TaxonIndex]))
     }
 
-    local.result  <- catalog_search(query[TaxonIndex], type = "Genus", unavailable, resolve)
+    local.result  <- catalog_search(query[TaxonIndex], type = "Genus", unavailable, resolve, phrase)
 
     if (length(local.result) > 0) {
       current.query.dat <- data.frame(matrix(NA_character_, nrow = length(local.result),ncol = length(tax_sum_columns)),stringsAsFactors = FALSE)#Set up data storage
@@ -264,8 +257,8 @@ rcatfish_search_genus <- function(query, unavailable = FALSE, taxon.history = FA
         current.query.dat$Author[result.index] <- paste_fields(c(ecof_field(current.result$author), ecof_field(current.result$qualification), ecof_field(current.result$year)))
         current.query.dat$DescriptionRef[result.index] <- ecof_field(current.result$reference_id)
         current.query.dat$DescriptionYear[result.index] <- ecof_field(current.result$year)
-        current.query.dat$Status[result.index] <- ecof_field(current.result$status)#get genus status
         current.query.dat$CurrentNomenclature[result.index] <- ecof_field(current.result$current_genus)
+        current.query.dat$Status[result.index] <- get_current_status(ecof_field(current.result$status), current.query.dat$CurrentNomenclature[result.index])#get genus status
         current.query.dat$CurrentAuthority[result.index] <- ecof_field(current.result$current_author)
         current.query.dat$TypeSpecies[result.index] <- ecof_field(current.result$type_species$name)#get type species of genus
         current.query.dat$Gender[result.index] <- unname(genders[ecof_field(current.result$gender)])#get the gender of the genus
