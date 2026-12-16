@@ -47,7 +47,7 @@ A named list. Names include UpdateDate, Changes, AuthorshipChanges, AddedGenera,
 This function is used to access the Eschmeyer's Catalog of Fishes Summary of Changes and Additions.
 }
 \details{
-This function displays the information on the "Changes and Additions" tab of Eschmeyer's Catalog of Fishes. The catalog updates this information monthly with changes to the catalog, new genus information, and new species information. Each updates removes the last month's information, so data obtained through this function is only representative of the changes and additions made since the previous update.
+This function displays the information on the "Changes and Additions" tab of Eschmeyer's Catalog of Fishes. The catalog updates this information monthly with changes to the catalog, new genus information, and new species information. Each updates removes the last month's information, so data obtained through this function is only representative of the changes and additions made since the previous update. The data are read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
@@ -59,6 +59,8 @@ myList <- rcatfish_updates(changes = TRUE, added.genera = TRUE, added.species = 
 }
 \references{
 Fricke, R., van der Laan, R. & Fong, J.D. (Year Accessed). Eschmeyer’s Catalog of Fishes: Changes and Additions. https://researcharchive.calacademy.org/research/ichthyology/catalog/ChangeSummary.asp.
+
+ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
 }
 \author{
 Brandon E. Dominy, Samuel R. Borstein
