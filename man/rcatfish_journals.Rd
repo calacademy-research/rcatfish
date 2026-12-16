@@ -4,14 +4,14 @@
 \alias{rcatfish_journals}
 \title{Search for journals in the Catalog of Fishes}
 \usage{
-rcatfish_journals(query, phrase = FALSE, sleep.time = 10, verbose = TRUE)
+rcatfish_journals(query, phrase = FALSE, sleep.time = 0, verbose = TRUE)
 }
 \arguments{
 \item{query}{Character vector to search for.}
 
 \item{phrase}{Logical. Should query be passed as a quoted phrase (e.g. "Journal of Zoology"). Default is FALSE.}
 
-\item{sleep.time}{Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds, which is in their robots.txt. Adjust at your own risk.}
+\item{sleep.time}{Numeric. Time in seconds to sleep between queries. Default is 0, as the ECoF Data API enforces its own request limits.}
 
 \item{verbose}{Logical. Should query progress be messaged to the screen? Default is TRUE.}
 }
@@ -22,7 +22,7 @@ Two column data frame. The first column contains the name of the query and the s
 Search for journals in the Catalog of Fishes
 }
 \details{
-This function returns information on the journals cited in the Eschmeyer's Catalog of Fishes.
+This function returns information on the journals cited in the Eschmeyer's Catalog of Fishes. The data are read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
@@ -34,6 +34,8 @@ my.journals<-rcatfish_journals(query="Evolution")
 }
 \references{
 Fricke, R. & Eschmeyer, W.N. (Year Accessed). Eschmeyer’s Catalog of Fishes: Journals. https://researcharchive.calacademy.org/research/ichthyology/catalog/journals.asp
+
+ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
 }
 \author{
 Samuel R. Borstein
