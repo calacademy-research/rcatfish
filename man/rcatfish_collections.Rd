@@ -9,7 +9,7 @@ rcatfish_collections(
   abbreviation = NULL,
   country = NULL,
   phrase = FALSE,
-  sleep.time = 10,
+  sleep.time = 0,
   verbose = TRUE
 )
 }
@@ -20,9 +20,9 @@ rcatfish_collections(
 
 \item{country}{Character vector of country names to search for. Default is NULL.}
 
-\item{phrase}{Logical. Should query be passed as a quoted phrase (e.g. "Museum of Zoology"). Default is FALSE.}
+\item{phrase}{Logical. Should query be passed as a quoted phrase (e.g. "Museum of Zoology"). Default is FALSE. A query of more than one word requires phrase = TRUE, as the ECoF Data API matches the query as a phrase within the names of a collection.}
 
-\item{sleep.time}{Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds, which is in their robots.txt. Adjust at your own risk.}
+\item{sleep.time}{Numeric. Time in seconds to sleep between queries. Default is 0, as the ECoF Data API enforces its own request limits.}
 
 \item{verbose}{Logical. Should query progress be messaged to the screen? Default is TRUE.}
 }
@@ -49,7 +49,7 @@ Accesses the Eschmeyer's Catalog of Fishes Guide to Fish Collections
 This function retrieves and parses natural history collection data from the Eschmeyer's Catalog of
 Fishes. Returned information includes the collection abbreviation, country, alternate abbreviations,
 old and new collection names, websites and databases associated with the collection, remarks, and
-publications associated with the collection.
+publications associated with the collection. The data are read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 
 It is important that search criteria match exactly how they are on the Catalog of Fishes, otherwise
 data will not be found (case must match, spelling, etc.). Users wishing to query more than one query
@@ -76,6 +76,8 @@ my.collections <- rcatfish_collections(query = "Museum of Zoology", phrase = TRU
 }
 \references{
 Fricke, R. & Eschmeyer, W.N. (Year Accessed). Eschmeyer's Catalog of Fishes: Guide to Fish Collections. https://researcharchive.calacademy.org/research/ichthyology/catalog/collections.asp.
+
+ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
 }
 \author{
 Samuel R. Borstein

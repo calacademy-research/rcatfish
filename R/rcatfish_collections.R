@@ -3,8 +3,8 @@
 #' @param query Character Vector of search terms to search for. Default is NULL.
 #' @param abbreviation Character vector containing the musuem collection code(s). Default is NULL. 
 #' @param country Character vector of country names to search for. Default is NULL.
-#' @param phrase Logical. Should query be passed as a quoted phrase (e.g. "Museum of Zoology"). Default is FALSE.
-#' @param sleep.time Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds, which is in their robots.txt. Adjust at your own risk.
+#' @param phrase Logical. Should query be passed as a quoted phrase (e.g. "Museum of Zoology"). Default is FALSE. A query of more than one word requires phrase = TRUE, as the ECoF Data API matches the query as a phrase within the names of a collection.
+#' @param sleep.time Numeric. Time in seconds to sleep between queries. Default is 0, as the ECoF Data API enforces its own request limits.
 #' @param verbose Logical. Should query progress be messaged to the screen? Default is TRUE.
 #' @return Data frame, in which each row is a natural history collection and each column the corresponding collection information (see itemized list below).
 #' \itemize{
@@ -23,7 +23,7 @@
 #' @details This function retrieves and parses natural history collection data from the Eschmeyer's Catalog of
 #' Fishes. Returned information includes the collection abbreviation, country, alternate abbreviations,
 #' old and new collection names, websites and databases associated with the collection, remarks, and
-#' publications associated with the collection.
+#' publications associated with the collection. The data are read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 #' 
 #' It is important that search criteria match exactly how they are on the Catalog of Fishes, otherwise
 #' data will not be found (case must match, spelling, etc.). Users wishing to query more than one query
@@ -47,51 +47,45 @@
 #' @author Samuel R. Borstein
 #' @references 
 #' Fricke, R. & Eschmeyer, W.N. (Year Accessed). Eschmeyer's Catalog of Fishes: Guide to Fish Collections. https://researcharchive.calacademy.org/research/ichthyology/catalog/collections.asp.
+#' 
+#' ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
 #' @export
 
-rcatfish_collections <- function(query = NULL, abbreviation = NULL, country = NULL, phrase = FALSE, sleep.time = 10, verbose = TRUE){
-  collections.final<- data.frame(matrix(ncol = 11,nrow = 0))
-  colnames(collections.final)<-c("Code","Name","Country","OtherAbbr","OldName","NewName","WebPage","CollectionDB","TypesDB","Remarks","Publications")
+rcatfish_collections <- function(query = NULL, abbreviation = NULL, country = NULL, phrase = FALSE, sleep.time = 0, verbose = TRUE){
+  if(phrase == FALSE && any(grepl("\\s", trimws(query)))){
+    stop("A query of more than one word is matched as a phrase by the ECoF Data API. Set phrase = TRUE to search for it")
+  }
+  collection.columns <- c("Code","Name","Country","OtherAbbr","OldName","NewName","WebPage","CollectionDB","TypesDB","Remarks","Publications")
+  collections.final<- data.frame(matrix(NA_character_, ncol = 11,nrow = 0),stringsAsFactors = FALSE)
+  colnames(collections.final)<-collection.columns
   max.length<-max(length(abbreviation), length(country), length(query))
-  sleep.time <- ifelse(max.length>1, sleep.time, 0)#Set sleep time for queries longer than 1
-  for(query.index in 1:max.length){
+  for(query.index in seq_len(max.length)){
     if (verbose == TRUE) {
       message(paste0("Now on query ",query.index, " of ", max.length))
     }
-    url <- ("https://researcharchive.calacademy.org/research/ichthyology/catalog/collections.asp")
-    pgsession <- rvest::session(url)#start session
-    pgform <- rvest::html_form(pgsession)#get form fields
-    if(is.null(query)){
-      vals <- rvest::html_form_set(pgform[[1]],Mus = abbreviation[query.index], Country = country [query.index], Mus_name = query[query.index])#Add in search values
-    }else{
-      vals <- rvest::html_form_set(pgform[[1]],Mus = abbreviation[query.index], Country = country [query.index], Mus_name = ifelse(phrase == TRUE, shQuote(query[query.index], type = "cmd"), query[query.index]))#Add in search values
-    }
-    res <- rvest::session_submit(pgsession, vals, submit = "xAction")#Submit search form
-    result.rv <- xml2::read_html(res)#parse xml
-    TableColl <- as.character(rvest::html_elements(result.rv, 'table')[-c(1:5)])#Get database lines
-    local.result <- TableColl[!grepl('<p class=\"result\">\r\n</p>\n', TableColl)]#Kill spaces
-    current.dat<- data.frame(matrix(ncol = 11,nrow = length(local.result)))
-    colnames(current.dat)<-c("Code","Name","Country","OtherAbbr","OldName","NewName","WebPage","CollectionDB","TypesDB","Remarks","Publications")
-    #local.result <- StripFun(local.result)
-    #collection.code <- sapply(strsplit(local.result, "\\s+"), "[", 1)
+    search <- list(code = abbreviation[query.index], country = country[query.index], name = query[query.index])#Add in search values
+    search <- search[!sapply(search, function(x) is.null(x) || is.na(x))]
+    local.result <- ecof_get_all("collections", search)#Retrieve the collections
+    current.dat<- data.frame(matrix(NA_character_, ncol = 11,nrow = length(local.result)),stringsAsFactors = FALSE)
+    colnames(current.dat)<-collection.columns
     for(record.index in seq_along(local.result)){
-      collection.dat <- qdapRegex::ex_between(local.result[record.index], left = "<b>",right = "</b></td>", fixed = TRUE)
-      current.dat$Code[record.index] <- str_extract(string = collection.dat[[1]][1], "\\S{1,}")
-      ifelse(grepl("See ",collection.dat[[1]][[2]]),current.dat$Name[record.index]<-paste0("See ",qdapRegex::ex_between(collection.dat[[1]][2],">","</a>")),current.dat$Name[record.index]<-collection.dat[[1]][[2]])
-      #collection code is [[1]][1] and name is [[1]][2]
-      #collection.name <- qdapRegex::ex_between(local.result, left = "\\n",right = "\\n", fixed = TRUE)[[1]][1]
-      current.dat$Country[record.index] <- qdapRegex::ex_between(local.result[record.index], left = "Country:</b>",right = "</td>", fixed = TRUE)
-      current.dat$OtherAbbr[record.index] <- qdapRegex::ex_between(local.result[record.index],left = "Other Abbrev.:</b>", right = ".")
-      current.dat$OldName[record.index] <- qdapRegex::ex_between(local.result[record.index],left = "Old Name:</b>", right = "<b>")   
-      current.dat$NewName[record.index] <- qdapRegex::ex_between(local.result[record.index],left = "New Name:</b>", right = "<b>", fixed = TRUE)
-      current.dat$WebPage[record.index] <- qdapRegex::ex_between(local.result[record.index],left = "<b>Main site:</b> <a href=\"", right = "\\\"")
-      current.dat$CollectionDB[record.index] <- qdapRegex::ex_between(local.result[record.index],left = "<b>Coll. database</b>: <a href=\"", right = "\\\"")
-      current.dat$TypesDB[record.index] <- qdapRegex::ex_between(local.result[record.index],left = "<b>Types database</b>: <a href=\"", right = "\\\"")
-      current.dat$Remarks[record.index] <- qdapRegex::ex_between(local.result[record.index],left = "Remarks:</b>", right = "</td>")
-      current.dat$Publications[record.index] <-paste(qdapRegex::ex_between(local.result[record.index],left = "getref.asp?id=", right = "\"", fixed = TRUE)[[1]],sep = ",",collapse = ",")
+      current.result <- local.result[[record.index]]
+      current.dat$Code[record.index] <- ecof_field(current.result$code)
+      current.dat$Name[record.index] <- ecof_field(current.result$name)
+      current.dat$Country[record.index] <- ecof_field(current.result$country)
+      current.dat$OtherAbbr[record.index] <- paste_fields(unlist(current.result$other_codes), sep = ", ")
+      current.dat$OldName[record.index] <- ecof_field(current.result$old_name)
+      current.dat$NewName[record.index] <- ecof_field(current.result$new_name)
+      current.dat$WebPage[record.index] <- ecof_field(current.result$web_site)
+      current.dat$CollectionDB[record.index] <- ecof_field(current.result$collection_database)
+      current.dat$TypesDB[record.index] <- ecof_field(current.result$type_database)
+      current.dat$Remarks[record.index] <- ecof_field(current.result$remarks)
+      current.dat$Publications[record.index] <- ecof_field(current.result$type_catalog_references)
     }
     collections.final<-rbind.data.frame(collections.final,current.dat)
-    Sys.sleep(sleep.time)
+    if (query.index != max.length) {
+      Sys.sleep(sleep.time)#Sleep between queries
+    }
   }
     return(collections.final)
 }
