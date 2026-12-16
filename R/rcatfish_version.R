@@ -13,6 +13,6 @@
 #' @export
 
 rcatfish_version<-function(){
-  cof_version <- paste("version of", format_edition(ecof_get("version")$catalog_edition))
+  cof_version <- paste("version of", ecof_get("version")$catalog_edition_text)
   return(cof_version)
 }

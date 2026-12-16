@@ -3,7 +3,7 @@
 #' @param query Character Vector of search terms to search for. Default is NULL.
 #' @param abbreviation Character vector containing the musuem collection code(s). Default is NULL. 
 #' @param country Character vector of country names to search for. Default is NULL.
-#' @param phrase Logical. Should query be passed as a quoted phrase (e.g. "Museum of Zoology"). Default is FALSE. A query of more than one word requires phrase = TRUE, as the ECoF Data API matches the query as a phrase within the names of a collection.
+#' @param phrase Logical. Should query be passed as a quoted phrase (e.g. "Museum of Zoology"). Default is FALSE.
 #' @param sleep.time Numeric. Time in seconds to sleep between queries. Default is 0, as the ECoF Data API enforces its own request limits.
 #' @param verbose Logical. Should query progress be messaged to the screen? Default is TRUE.
 #' @return Data frame, in which each row is a natural history collection and each column the corresponding collection information (see itemized list below).
@@ -52,9 +52,6 @@
 #' @export
 
 rcatfish_collections <- function(query = NULL, abbreviation = NULL, country = NULL, phrase = FALSE, sleep.time = 0, verbose = TRUE){
-  if(phrase == FALSE && any(grepl("\\s", trimws(query)))){
-    stop("A query of more than one word is matched as a phrase by the ECoF Data API. Set phrase = TRUE to search for it")
-  }
   collection.columns <- c("Code","Name","Country","OtherAbbr","OldName","NewName","WebPage","CollectionDB","TypesDB","Remarks","Publications")
   collections.final<- data.frame(matrix(NA_character_, ncol = 11,nrow = 0),stringsAsFactors = FALSE)
   colnames(collections.final)<-collection.columns
@@ -63,9 +60,9 @@ rcatfish_collections <- function(query = NULL, abbreviation = NULL, country = NU
     if (verbose == TRUE) {
       message(paste0("Now on query ",query.index, " of ", max.length))
     }
-    search <- list(code = abbreviation[query.index], country = country[query.index], name = query[query.index])#Add in search values
+    search <- list(code = abbreviation[query.index], country = country[query.index], q = query[query.index])#Add in search values
     search <- search[!sapply(search, function(x) is.null(x) || is.na(x))]
-    local.result <- ecof_get_all("collections", search)#Retrieve the collections
+    local.result <- ecof_get_all("collections", c(search, list(phrase = tolower(phrase == TRUE))))#Retrieve the collections
     current.dat<- data.frame(matrix(NA_character_, ncol = 11,nrow = length(local.result)),stringsAsFactors = FALSE)
     colnames(current.dat)<-collection.columns
     for(record.index in seq_along(local.result)){
@@ -80,7 +77,7 @@ rcatfish_collections <- function(query = NULL, abbreviation = NULL, country = NU
       current.dat$CollectionDB[record.index] <- ecof_field(current.result$collection_database)
       current.dat$TypesDB[record.index] <- ecof_field(current.result$type_database)
       current.dat$Remarks[record.index] <- ecof_field(current.result$remarks)
-      current.dat$Publications[record.index] <- ecof_field(current.result$type_catalog_references)
+      current.dat$Publications[record.index] <- paste_fields(unlist(current.result$type_catalog_references), sep = ",")
     }
     collections.final<-rbind.data.frame(collections.final,current.dat)
     if (query.index != max.length) {

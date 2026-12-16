@@ -20,7 +20,7 @@ rcatfish_collections(
 
 \item{country}{Character vector of country names to search for. Default is NULL.}
 
-\item{phrase}{Logical. Should query be passed as a quoted phrase (e.g. "Museum of Zoology"). Default is FALSE. A query of more than one word requires phrase = TRUE, as the ECoF Data API matches the query as a phrase within the names of a collection.}
+\item{phrase}{Logical. Should query be passed as a quoted phrase (e.g. "Museum of Zoology"). Default is FALSE.}
 
 \item{sleep.time}{Numeric. Time in seconds to sleep between queries. Default is 0, as the ECoF Data API enforces its own request limits.}
 

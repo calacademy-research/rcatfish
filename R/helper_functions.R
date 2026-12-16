@@ -67,11 +67,9 @@ catalog_search <- function(query, type, unavailable = FALSE, resolve = FALSE, ph
 ######################################################################################################################################
 ## Parse Status Data
 ######################################################################################################################################
-get_current_status <- function(status, current.name) {
-  wording <- c(Valid = "Valid as", Synonym = "Synonym of", Uncertain = "Uncertain as") #Wording of the catalog's pages when a current name follows
-  if (!is.na(current.name) && status %in% names(wording)) {
-    status <- unname(wording[status])
-  }
+get_current_status <- function(local.result) {
+  result <- ecof_field(local.result$current_status_text, italics = TRUE) #Status as the catalog's pages word it, e.g. "Valid as *Salmo trutta* Linnaeus 1758."
+  status <- str_remove(trimws(str_extract(result, "^[^*]*")), "\\.$") #The wording before the name in italics
   return(status)
 }
 
@@ -121,51 +119,18 @@ get_types <- function(local.result){
 ######################################################################################################################################
 get_taxon_history <- function(local.result) {
   history.dat <- data.frame(Status = character(0), RecognizedNomenclature = character(0), Authority = character(0), RefNo = character(0), Notes = character(0), stringsAsFactors = FALSE)
-  changes <- sapply(local.result$status_history_list, function(x) ecof_field(x$text, italics = TRUE)) # History records
-  changes <- gsub("et al,","et al.",changes) # Handle issues of commas in et al.
-  
-  changes <- changes[grepl("\\*| --", changes)] # Keep records with a name or a list of references
 
-  for (change.index in seq_along(changes)) { # Process each record one by one
-    statement <- str_remove(changes[change.index], " -- \\(.*") # Status and name, which come before the list of references
-    tax.status <- trimws(str_extract(statement, "^[^*]*")) # Obtain taxa status, which comes before the name in italics
-    nom.status <- str_match_all(statement, "\\*(.+?)\\*")[[1]][,2] # Obtain the names in italics
-    if (grepl("[Hh]ybrid", tax.status) && length(nom.status) > 1) {
-      nom.status <- paste(nom.status[1], "x", nom.status[2])
+  for (change in local.result$status_history_list) { # Process each record one by one
+    if (!isTRUE(change$parsed)) {next} # Skip remarks that do not state a status
+    tax.status <- trimws(str_extract(ecof_field(change$text, italics = TRUE), "^.*?(?=\\*| --|$)")) # Obtain taxa status as worded, which comes before the name in italics
+    authority <- sapply(change$citations, function(x) ecof_field(x$authority))
+    ref.no <- sapply(change$citations, function(x) ecof_field(x$reference_id))
+    if (length(change$citations) == 0) {
+      authority <- ref.no <- NA_character_
     }
-    # Find any notes between the authorship of the name and the list of references
-    notes <- trimws(gsub(pattern = "^[12]\\d\\d\\d\\)?\\,?| --|\\*", replacement = "",
-                         x = str_extract(string = changes[change.index], pattern = "[12]\\d\\d\\d\\)?.* --")))
-    references <- tax_hist_changes(changes[change.index])
-    current.history <- data.frame(Status = ifelse(nzchar(tax.status), tax.status, NA), RecognizedNomenclature = nom.status[1],
-                                  Authority = references[[1]], RefNo = references[[2]], Notes = ifelse(nzchar(notes), notes, NA), stringsAsFactors = FALSE)
+    current.history <- data.frame(Status = ifelse(nzchar(tax.status), tax.status, NA), RecognizedNomenclature = ecof_field(change$name),
+                                  Authority = authority, RefNo = ref.no, Notes = ecof_field(change$note), stringsAsFactors = FALSE)
     history.dat <- rbind(history.dat, current.history)
   }
   return(history.dat)
-}
-
-######################################################################################################################################
-## Parse Taxon History Changes
-######################################################################################################################################
-tax_hist_changes <- function(changes) {
-  ref.dat <- str_match(changes, "-- \\((.*)\\)")[,2] # References are listed in parentheses after two hyphens
-  if (is.na(ref.dat)) {
-    return(list(NA_character_, NA_character_))
-  }
-  split.refs <- trimws(unlist(str_split(ref.dat, ",")))
-  
-  nom.refs <- c()
-  for (i in seq_along(split.refs)) {
-    last <- length(nom.refs)
-    if (last > 0 && (!grepl(":|\\[ref\\.", nom.refs[last]) || grepl("^[0-9]", split.refs[i]))) {
-      nom.refs[last] <- paste(nom.refs[last], split.refs[i], sep = ", ") # Handle cases when authors or pages contain a comma
-    } else {
-      nom.refs <- c(nom.refs, split.refs[i])
-    }
-  }
-  
-  nom.ref.no <- str_match(nom.refs, "\\[ref\\. ?(\\d+)\\]")[,2] # Extract the reference number
-  nom.ref <- trimws(str_remove(str_remove(nom.refs, "\\[ref\\..*?\\]"), ":.*")) # Author and year, stopping before the page number
-  nom.ref[grepl("^[0-9]*$", nom.ref)] <- NA # If no author, set to NA
-  return(list(nom.ref, nom.ref.no))
 }

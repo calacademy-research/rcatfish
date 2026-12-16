@@ -154,22 +154,21 @@ rcatfish_search_species <- function(query, unavailable = FALSE, taxon.history = 
       for(result.index in 1:length(local.result)){
         #loop through results and fill in data
         current.result <- local.result[[result.index]]
-        distribution <- str_split_fixed(ecof_field(current.result$distribution), "\\s*[Ii][Uu][Cc][Nn].*?:.*?\\.(?= |$)", 2)#distribution before and after the IUCN status
         types <- get_types(local.result = current.result)#obtain type information
         current.query.dat[result.index, c("NominalTaxa", "Author", "DescriptionRef", "RefPage", "DescriptionYear", "Infrasubspecific")] <- get_focal_name(local.result = current.result)#Obtain focal species, author, year, description reference, and infrasubspecific tag
         current.query.dat$CurrentNomenclature[result.index] <- ecof_field(current.result$current_name)
-        current.query.dat$Status[result.index] <- get_current_status(ecof_field(current.result$status), current.query.dat$CurrentNomenclature[result.index])#status of taxon
+        current.query.dat$Status[result.index] <- get_current_status(local.result = current.result)#status of taxon
         current.query.dat$CurrentAuthority[result.index] <- ecof_field(current.result$current_author)
         current.query.dat[result.index, 10:16] <- types[1:7]#store type information
         current.query.dat$TypeLocality[result.index] <- str_remove(ecof_field(current.result$type_locality), "\\.$")#type locality
         current.query.dat$Family[result.index] <- ecof_field(current.result$family)
         current.query.dat$Subfamily[result.index] <- ecof_field(current.result$subfamily)
-        current.query.dat$Distribution[result.index] <- ecof_field(distribution[1])
+        current.query.dat$Distribution[result.index] <- ecof_field(current.result$distribution_text)#distribution without the IUCN status
         current.query.dat[result.index, c("Fresh", "Brackish", "Marine")] <- ifelse(unlist(current.result$habitat[c("freshwater", "brackish", "marine")]), 1, NA)#habitat data
         current.query.dat$IUCNYear[result.index] <- ecof_field(current.result$iucn$year) #Get IUCN date and status
         current.query.dat$IUCNStatus[result.index] <- ecof_field(current.result$iucn$status)
         current.query.dat$NomenclatureNotes[result.index] <- ecof_field(current.result$status_detail) #Get nomenclature notes (homonym, nomen nudum, etc.)
-        current.query.dat$Miscellaneous[result.index] <- str_remove(paste_fields(c(types["Other"], ecof_field(current.result$type_catalog), ecof_field(current.result$comments), ecof_field(distribution[2]))), "\\.$")
+        current.query.dat$Miscellaneous[result.index] <- str_remove(paste_fields(c(types["Other"], ecof_field(current.result$type_catalog), ecof_field(current.result$comments))), "\\.$")
         current.query.dat$ResultCode[result.index] <- paste(TaxonIndex, result.index, sep = "_")
       }
       all.tax.sum <- rbind.data.frame(all.tax.sum,current.query.dat)#store current data in data to return
@@ -258,7 +257,7 @@ rcatfish_search_genus <- function(query, unavailable = FALSE, taxon.history = FA
         current.query.dat$DescriptionRef[result.index] <- ecof_field(current.result$reference_id)
         current.query.dat$DescriptionYear[result.index] <- ecof_field(current.result$year)
         current.query.dat$CurrentNomenclature[result.index] <- ecof_field(current.result$current_genus)
-        current.query.dat$Status[result.index] <- get_current_status(ecof_field(current.result$status), current.query.dat$CurrentNomenclature[result.index])#get genus status
+        current.query.dat$Status[result.index] <- get_current_status(local.result = current.result)#get genus status
         current.query.dat$CurrentAuthority[result.index] <- ecof_field(current.result$current_author)
         current.query.dat$TypeSpecies[result.index] <- ecof_field(current.result$type_species$name)#get type species of genus
         current.query.dat$Gender[result.index] <- unname(genders[ecof_field(current.result$gender)])#get the gender of the genus

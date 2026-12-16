@@ -52,7 +52,7 @@ rcatfish_updates <- function(changes = TRUE, author.changes = TRUE, spell.change
   updates <- ecof_get("changes")
   
   ###################### Retrieve Date of Catalog Update #######################        
-  updatedOn <- paste("Updated on", format_edition(updates$catalog_edition))
+  updatedOn <- paste("Updated on", updates$catalog_edition_text)
   
   ######################## Retrieve Changes and Authorship Updates to Catalog #########################         
   blank <- function(x) {ifelse(is.na(ecof_field(x)), "", ecof_field(x))} # Missing authors are returned as empty text
@@ -66,7 +66,8 @@ rcatfish_updates <- function(changes = TRUE, author.changes = TRUE, spell.change
   changesAuthor <- data.frame(Taxon = fields(updates$author_changes, function(x) ecof_field(x$name)),
                               Previous.Author = fields(updates$author_changes, function(x) ecof_field(x$was_author)),
                               Current.Author = fields(updates$author_changes, function(x) ecof_field(x$now_author)), stringsAsFactors = FALSE)
-  changesSpelling <- data.frame(Was.Spelled = fields(updates$spelling_changes, function(x) ecof_field(x$was)),
+  changesSpelling <- data.frame(Taxon = fields(updates$spelling_changes, function(x) ecof_field(x$name)),
+                                Was.Spelled = fields(updates$spelling_changes, function(x) ecof_field(x$was)),
                                 Now.Spelled = fields(updates$spelling_changes, function(x) ecof_field(x$now)), stringsAsFactors = FALSE)
   
   if (nrow(changesAuthor) == 0) {author.changes <- FALSE} # If there are no authorship changes, do not return author data
@@ -76,18 +77,16 @@ rcatfish_updates <- function(changes = TRUE, author.changes = TRUE, spell.change
   if (length(updates$added_genera) == 0) { # If there are no added genera, fill table with NA values
     newGenera <- data.frame(Genus.Name = NA, Authors = NA, Year = NA)
   } else {
-    author <- fields(updates$added_genera, function(x) ecof_field(x$author)) # Authors followed by the year
     newGenera <- data.frame(Genus.Name = fields(updates$added_genera, function(x) ecof_field(x$name)),
-                            Authors = trimws(str_remove(author, "\\d{4}.*$")),
-                            Year = as.numeric(str_extract(author, "\\d{4}")), stringsAsFactors = FALSE)
+                            Authors = fields(updates$added_genera, function(x) ecof_field(x$author)),
+                            Year = as.numeric(fields(updates$added_genera, function(x) ecof_field(x$year))), stringsAsFactors = FALSE)
   }
   if (length(updates$added_species) == 0) { # If there are no added species, fill table with NA values
     newSpecies <- data.frame(Species.Name = NA, Authors = NA, Year = as.numeric(NA), Region = NA)
   } else {
-    author <- fields(updates$added_species, function(x) ecof_field(x$author)) # Authors followed by the year
     newSpecies <- data.frame(Species.Name = fields(updates$added_species, function(x) ecof_field(x$name)),
-                             Authors = trimws(str_remove(author, "\\d{4}.*$")),
-                             Year = as.numeric(str_extract(author, "\\d{4}")),
+                             Authors = fields(updates$added_species, function(x) ecof_field(x$author)),
+                             Year = as.numeric(fields(updates$added_species, function(x) ecof_field(x$year))),
                              Region = str_remove(fields(updates$added_species, function(x) ecof_field(x$distribution)), "\\.$"), stringsAsFactors = FALSE)
   }
   

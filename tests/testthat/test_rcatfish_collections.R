@@ -12,4 +12,6 @@ test_that("Test that rcatfish_collections returns proper collection information"
   expect_true("UMMZ" %in% GetCollection$Code)
   expect_true(all(GetCollection$Country == "U.S.A."))
   expect_identical(rcatfish_collections(abbreviation = "AL", verbose = FALSE)$Publications, "23752")
+  expect_true("UMMZ" %in% rcatfish_collections(query = "Zoology Michigan", verbose = FALSE)$Code)#Words are searched separately unless phrase = TRUE
+  expect_false("UMMZ" %in% rcatfish_collections(query = "Zoology Michigan", phrase = TRUE, verbose = FALSE)$Code)
 })

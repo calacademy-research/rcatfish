@@ -137,15 +137,3 @@ paste_fields <- function(x, sep = " ") {
   }
   return(paste(x, collapse = sep))
 }
-
-#' Format the edition date of the catalog as the catalog's pages print it
-#'
-#' @param edition Character. Edition date returned by the ECoF Data API, e.g. "2026-12-15".
-#' @return Character vector of length one, e.g. "15 Dec. 2026"
-#' @noRd
-
-format_edition <- function(edition) {
-  edition <- as.POSIXlt(as.Date(edition))
-  month <- month.abb[edition$mon + 1]
-  return(paste0(edition$mday, " ", month, ifelse(month == "May", "", "."), " ", edition$year + 1900))
-}

@@ -32,6 +32,7 @@ test_that("rcatfish_search searches the text of the entries as the catalog's sea
   expect_identical(trutta$IUCNYear, "2024")
   expect_identical(trutta$IUCNStatus, "Least Concern")
   expect_false(grepl("IUCN", trutta$Distribution))
+  expect_match(trutta$Distribution, "Introduced widely elsewhere")
   expect_identical(c(trutta$Fresh, trutta$Brackish, trutta$Marine), c(1, 1, 1))
   expect_true("var." %in% query.hit$Infrasubspecific)
   expect_identical(nrow(rcatfish_search("Mugil abu", "Species", phrase = TRUE, verbose = FALSE)), 2L)

@@ -29,7 +29,7 @@ rcatfish_journals<-function(query, phrase = FALSE,sleep.time = 0, verbose = TRUE
       warning(paste0("No results found for supplied query ",query[query.index]))
       next
     }
-    refs <- sapply(local.results, function(x) paste_fields(c(ecof_field(x$name), ecof_field(x$full_name), ecof_field(x$remarks))))#Journal name and remarks
+    refs <- sapply(local.results, function(x) paste_fields(c(ecof_field(x$name), ecof_field(x$remarks))))#Journal name and remarks
     current.refs<-data.frame(Query = query[query.index], Journals = refs,stringsAsFactors = FALSE)
     journal.dat <- rbind.data.frame(journal.dat,current.refs,stringsAsFactors = FALSE)
     if (query.index != length(query)) {
