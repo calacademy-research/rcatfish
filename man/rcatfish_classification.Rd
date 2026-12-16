@@ -13,7 +13,7 @@ A dataframe with seven columns. From left to right (and most inclusive to least 
 This function is used to access the Eschmeyer's Catalog of Fishes classification of fishes
 }
 \details{
-This function displays the classification tab of Eschmeyer's Catalog of Fishes. The data are returned in a tabular framework that progresses from most to least inclusive from left to right. The function will return the class, order, suborder, family, subfamily, author, and common name of the family or subfamily.
+This function displays the classification tab of Eschmeyer's Catalog of Fishes. The data are returned in a tabular framework that progresses from most to least inclusive from left to right. The function will return the class, order, suborder, family, subfamily, author, and common name of the family or subfamily. The data are read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
@@ -25,6 +25,8 @@ myClassification <- rcatfish_classification()
 }
 \references{
 van der Laan, R., Fricke, R. & Eschmeyer, W.N. (Year Accessed). Eschmeyer's Catalog of Fishes: Classification. https://www.calacademy.org/scientists/catalog-of-fishes-classification/.
+
+ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
 }
 \author{
 Samuel R. Borstein

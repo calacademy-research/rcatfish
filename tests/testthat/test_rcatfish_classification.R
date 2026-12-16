@@ -2,13 +2,13 @@
 
 
 test_that("Test that rcatfish_classification returns proper groupings",{
-  classification.hit <-try(rcatfish_classification())
-  if ("try-error"%in%class(classification.hit)) {
-    skip("could not connect to remote database")
-    }else{
-      expect_equal(classification.hit$CommonName[which(classification.hit$Family == "Lamnidae")], "mackerel sharks")
-      expect_equal(classification.hit$Author[which(classification.hit$Family == "Lamnidae")], "Bonaparte 1835")
-      expect_equal(classification.hit$Class[which(classification.hit$Family == "Lamnidae")], "Elasmobranchii")
-    }
-  }
-)
+  skip_if(Sys.getenv("ECOF_API_KEY") == "", "ECOF_API_KEY is not set")
+  classification.hit <- rcatfish_classification()
+  expect_identical(colnames(classification.hit), c("Class", "Order", "Suborder", "Family", "Subfamily", "Author", "CommonName"))
+  lamnidae <- which(classification.hit$Family == "Lamnidae")
+  expect_equal(classification.hit$CommonName[lamnidae], "mackerel sharks")
+  expect_equal(classification.hit$Author[lamnidae], "Bonaparte 1835")
+  expect_equal(classification.hit$Class[lamnidae], "Elasmobranchii")
+  expect_identical(unlist(classification.hit[1,], use.names = FALSE), c("Myxini", NA, NA, NA, NA, NA, NA))
+  expect_gt(nrow(classification.hit), 1000)
+})
