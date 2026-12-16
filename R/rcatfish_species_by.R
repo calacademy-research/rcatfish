@@ -23,9 +23,13 @@
 #' 
 #' Given the function reads in the page containing the table, for speed, it is highly recommended that if a user wishes to obtain
 #' information on numerous orders, families, or subfamilies that they pass them in as a single query. To do this, see the last example.
+#' 
+#' The data are read from the ECoF Data API, which requires an API key (see \code{vignette("rcatfish-vignette")}).
 #' @author Samuel R. Borstein
 #' @references 
 #' Fricke, R., Eschmeyer, W.N. & Fong J.D. (Year Accessed). Eschmeyer’s Catalog of Fishes: Species by family/subfamily in the Catalog of Fishes. https://researcharchive.calacademy.org/research/ichthyology/catalog/SpeciesByFamily.asp.
+#' 
+#' ECoF Data API. California Academy of Sciences. https://collections.calacademy.org/ecof/data/docs
 #' @examplesIf interactive()
 #' \donttest{
 #' #Search for the number of described Cypriniformes
@@ -99,23 +103,36 @@ rcatfish_species_by <- function(query, verbose = TRUE) {
 #' @noRd
 
 GetTaxonTable <- function() {
-  webpage <- xml2::read_html("https://researcharchive.calacademy.org/research/ichthyology/catalog/SpeciesByFamily.asp")
-  tbls <- rvest::html_elements(webpage, "table")#capture table
-  speciesTable<- rvest::html_table(x = tbls[5])[[1]]
-  classes <- c("Totals","Myxini","Petromyzonti","Elasmobranchii","Holocephali","Cladistii","Actinopteri","Coelacanthi","Dipneusti")#Make vector of classes to find to keep
-  speciesTable$Class[!speciesTable$Class%in%classes]<- NA#kill off non-classes in class column
-  speciesTable$Order[which(!grepl("iformes",speciesTable$Order))] <- NA#kill off non-orders in order column
-  speciesTable$Family[which(!grepl("idae",speciesTable$Family))] <- NA#kill off non-families in family column
-  speciesTable$Subfamily[which(!grepl("inae",speciesTable$Subfamily))] <- NA#kill off non-subfamily in subfamily column
-  #colnames(speciesTable) <- speciesTable[1,]#Rename columns into useful variables
-  #speciesTable <- speciesTable[-1,]#Kill header lines
-  #filled<-as.data.frame(apply(speciesTable, 2, function(x) gsub("^$|^ $", NA, x)),stringsAsFactors = FALSE)#Replace empty with NA
-  speciesTable <- tidyr::fill(speciesTable, "Family", .direction = c("down"))#Fill in NA with the family/order
-  speciesTable$Family[is.na(speciesTable$`Available Genera`)]<-NA
-  speciesTable <- tidyr::fill(speciesTable, "Order", .direction = c("down"))#Fill in NA with the family/order
-  speciesTable$Order[which(!is.na(speciesTable$Class)&is.na(speciesTable$`Available Genera`))]<-NA
-  speciesTable <- tidyr::fill(speciesTable, "Class", .direction = c("down"))#Fill in NA with the family/order
-  speciesTable[grep("Totals",speciesTable$Class),2:4]<-NA#for Totals, make it only Totals
-  speciesTable <- as.data.frame(speciesTable)
+  taxa <- ecof_get("families", query = list(subfamilies = "true"))
+  counts <- c("genera", "valid_genera", "genera_last_ten_years", "genera_last_year", "species", "valid_species", "species_last_ten_years", "species_last_year")
+  ten.years <- paste0("Last Ten Years (", taxa$last_ten_years$from, " - ", taxa$last_ten_years$to, ")")
+  count.names <- c("Available Genera", "Valid Genera", paste("Genera", ten.years), paste("Genera in", taxa$last_year),
+                   "Available Species", "Valid Species", paste("Species", ten.years), paste("Species in", taxa$last_year))
+  taxon_row <- function(class, order = NA, family = NA, subfamily = NA, taxon = NULL) {#One row of the table, without counts for classes and orders
+    taxon.counts <- rep(NA_integer_, length(counts))
+    if (!is.null(taxon)) {
+      taxon.counts <- as.integer(unlist(taxon[counts]))
+    }
+    return(data.frame(Class = class, Order = order, Family = family, Subfamily = subfamily, t(taxon.counts), stringsAsFactors = FALSE))
+  }
+  rows <- list()
+  current.class <- current.order <- ""
+  for (family in taxa$results) {
+    if (family$class != current.class) {
+      current.class <- family$class
+      rows[[length(rows) + 1]] <- taxon_row(family$class)
+    }
+    if (family$order != current.order) {
+      current.order <- family$order
+      rows[[length(rows) + 1]] <- taxon_row(family$class, family$order)
+    }
+    rows[[length(rows) + 1]] <- taxon_row(family$class, family$order, family$family, taxon = family)
+    for (subfamily in family$subfamilies) {
+      rows[[length(rows) + 1]] <- taxon_row(family$class, family$order, family$family, subfamily$subfamily, taxon = subfamily)
+    }
+  }
+  rows[[length(rows) + 1]] <- taxon_row("Totals", taxon = taxa$totals)
+  speciesTable <- do.call(rbind.data.frame, rows)
+  colnames(speciesTable)[5:12] <- count.names
   return(speciesTable)
 }
