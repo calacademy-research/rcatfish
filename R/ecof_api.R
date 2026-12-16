@@ -41,22 +41,16 @@ ecof_api_key <- function() {
 
 ecof_stop <- function(response) {
   status <- httr::status_code(response)
-  detail <- tryCatch(jsonlite::fromJSON(httr::content(response, as = "text", encoding = "UTF-8"), simplifyVector = FALSE)$detail,
-                     error = function(cond) {return(NULL)})
-  if (is.list(detail)) {#Parameter errors are returned as a list with one message per parameter
-    detail <- paste(sapply(detail, function(x) paste0(paste(unlist(x$loc), collapse = " "), ": ", x$msg)), collapse = "; ")
-  }
-  msg <- paste0("ECoF Data API request failed (HTTP ", status, "): ", detail)
+  error <- tryCatch(jsonlite::fromJSON(httr::content(response, as = "text", encoding = "UTF-8"), simplifyVector = FALSE)$error,
+                    error = function(cond) {return(NULL)})
+  msg <- paste0("ECoF Data API request failed (HTTP ", status, "): ", error$message)
   if (status == 401) {
     msg <- paste0(msg, " Request a key at ", ecof_api_url(), "/ and set it in the environment variable ECOF_API_KEY.")
   }
   if (status == 429) {
-    retry <- httr::headers(response)[["retry-after"]]
-    if (is.null(retry)) {
-      msg <- paste0(msg, " Check the limits and use of your key at ", ecof_api_url(), "/v1/me.")
-    } else {
-      msg <- paste0(msg, " Retry in ", retry, " seconds (", format(Sys.time() + as.numeric(retry), "%Y-%m-%d %H:%M:%S %Z"), ").")
-    }
+    retry <- as.numeric(error$retry_after)
+    available <- ifelse(is.null(error$available_on), format(Sys.time() + retry, "%Y-%m-%d %H:%M:%S %Z"), error$available_on)
+    msg <- paste0(msg, " Retry in ", retry, " seconds (", available, ").")
   }
   stop(msg, call. = FALSE)
 }
@@ -91,16 +85,17 @@ ecof_get <- function(path, query = list(), missing.ok = FALSE) {
 
 #' Retrieve every page of a list from the ECoF Data API
 #'
-#' @param path Character. Either "species", "genera", or "references".
+#' @param path Character. Endpoint below /v1/ that returns its records in pages, e.g. "species" or "journals".
 #' @param query Named list of query parameters.
+#' @param per.page Numeric. Records per request. The API allows 500, or 200 for full species and genus records.
 #' @return List with one element per record
 #' @noRd
 
-ecof_get_all <- function(path, query = list()) {
+ecof_get_all <- function(path, query = list(), per.page = 500) {
   results <- list()
   page <- 1
   repeat {
-    current <- ecof_get(path, query = c(query, list(page = page, per_page = 500)))
+    current <- ecof_get(path, query = c(query, list(page = page, per_page = per.page)))
     results <- c(results, current$results)
     if (length(current$results) == 0 || length(results) >= current$total) {
       break
@@ -141,4 +136,16 @@ paste_fields <- function(x, sep = " ") {
     return(NA_character_)
   }
   return(paste(x, collapse = sep))
+}
+
+#' Format the edition date of the catalog as the catalog's pages print it
+#'
+#' @param edition Character. Edition date returned by the ECoF Data API, e.g. "2026-12-15".
+#' @return Character vector of length one, e.g. "15 Dec. 2026"
+#' @noRd
+
+format_edition <- function(edition) {
+  edition <- as.POSIXlt(as.Date(edition))
+  month <- month.abb[edition$mon + 1]
+  return(paste0(edition$mday, " ", month, ifelse(month == "May", "", "."), " ", edition$year + 1900))
 }
